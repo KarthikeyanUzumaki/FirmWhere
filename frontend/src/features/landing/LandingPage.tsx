@@ -8,19 +8,28 @@ import {
 interface LandingPageProps {
   onAnalyzeProject: () => void;
   onLoadDemo: () => void;
+  isInitialAppVisit?: boolean;
+  onIntroComplete?: () => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onAnalyzeProject,
-  onLoadDemo
+  onLoadDemo,
+  isInitialAppVisit = true,
+  onIntroComplete
 }) => {
-  const [showIntro, setShowIntro] = useState<boolean>(true);
+  const [showIntro, setShowIntro] = useState<boolean>(isInitialAppVisit);
   const [isFadingOut, setIsFadingOut] = useState<boolean>(false);
-  const [startLandingAnim, setStartLandingAnim] = useState<boolean>(false);
+  const [startLandingAnim, setStartLandingAnim] = useState<boolean>(!isInitialAppVisit);
 
   useEffect(() => {
-    // 2-second intro splash screen sequence
-    // At t=1.8s (1800ms): fade out splash overlay & START 1.5-second landing animation!
+    if (!isInitialAppVisit) {
+      setShowIntro(false);
+      setStartLandingAnim(true);
+      return;
+    }
+
+    // Run 2-second high-impact intro splash animation on initial website opening/refresh
     const fadeTimer = setTimeout(() => {
       setIsFadingOut(true);
       setStartLandingAnim(true);
@@ -28,13 +37,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
     const hideTimer = setTimeout(() => {
       setShowIntro(false);
+      if (onIntroComplete) {
+        onIntroComplete();
+      }
     }, 2400);
 
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
     };
-  }, []);
+  }, [isInitialAppVisit]);
+
+  // Scroll animation observer for scroll-reveal sections
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    const elements = document.querySelectorAll('.scroll-reveal');
+    elements.forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, [startLandingAnim]);
 
   return (
     <div className="min-h-screen bg-bg-dark text-gray-100 font-sans select-none overflow-x-hidden relative">
@@ -60,7 +91,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   alt="F" 
                   className="h-14 sm:h-16 lg:h-20 w-auto object-contain" 
                 />
-                <span className="text-tech-blue">IRE</span>
+                <span className="text-tech-blue">IRM</span>
               </div>
               <div className="flex items-center">
                 <img 
@@ -92,14 +123,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           
           {/* LEFT: Copy & CTAs (7 cols on lg) */}
           <div className="lg:col-span-7 space-y-8 text-left">
-            
-            {/* Small Eyebrow Badge */}
-            <div className={`inline-flex items-center space-x-2 px-3.5 py-1 bg-tech-blue/10 border border-tech-blue/30 rounded-full text-tech-blue text-[11px] font-semibold tracking-wider uppercase ${
-              startLandingAnim ? 'animate-landing-15s' : 'opacity-0'
-            }`}>
-              <Zap className="w-3.5 h-3.5" />
-              <span>HARDWARE–FIRMWARE VALIDATION</span>
-            </div>
 
             {/* Website Name with F.png & W.png Logos + Cool Hover Effect */}
             <div className={`hover-brand-logo font-anurati text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[0.18em] uppercase flex items-center flex-wrap gap-x-3 sm:gap-x-4 leading-none cursor-pointer ${
@@ -111,13 +134,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   alt="F" 
                   className="h-10 sm:h-12 lg:h-14 w-auto object-contain shrink-0 mr-0.5" 
                 />
-                <span className="text-tech-blue">IRE</span>
+                <span className="text-tech-blue">IRM</span>
               </div>
               <div className="flex items-center">
                 <img 
                   src="/W.png" 
                   alt="W" 
-                  className="h-10 sm:h-12 lg:h-14 w-auto object-contain shrink-0 mr-0.5" 
+                  className="h-18 sm:h-18 lg:h-18 w-auto object-contain shrink-0 mr-0.5" 
                 />
                 <span className="text-tech-blue">HERE</span>
               </div>
@@ -267,15 +290,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ========================================================================= */}
-      {/* SECTION BELOW HERO: CATCH PROBLEMS BEFORE BOARD BRING-UP                   */}
+      {/* SECTION BELOW HERO: CATCH PROBLEMS BEFORE BOARD BRING-UP (SCROLL REVEAL)  */}
       {/* ========================================================================= */}
       <section id="product" className="py-20 bg-bg-surface/60 border-y border-border px-4 sm:px-8">
         <div className="max-w-7xl mx-auto space-y-14">
           
           {/* Header */}
-          <div className={`text-center space-y-3 max-w-3xl mx-auto ${
-            startLandingAnim ? 'animate-landing-delay-1' : 'opacity-0'
-          }`}>
+          <div className="text-center space-y-3 max-w-3xl mx-auto scroll-reveal">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Catch problems before board bring-up.
             </h2>
@@ -287,9 +308,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Three Feature Blocks */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Block 1 */}
-            <div className={`p-8 bg-bg-surface border border-border rounded-xl space-y-4 hover-glow-card group cursor-pointer ${
-              startLandingAnim ? 'animate-landing-delay-1' : 'opacity-0'
-            }`}>
+            <div className="p-8 bg-bg-surface border border-border rounded-xl space-y-4 hover-glow-card group cursor-pointer scroll-reveal scroll-reveal-delay-1">
               <div className="w-12 h-12 rounded-lg bg-tech-blue/15 border border-tech-blue/30 flex items-center justify-center text-tech-blue group-hover:scale-110 transition-transform">
                 <ShieldAlert className="w-6 h-6" />
               </div>
@@ -304,9 +323,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Block 2 */}
-            <div className={`p-8 bg-bg-surface border border-border rounded-xl space-y-4 hover-glow-card group cursor-pointer ${
-              startLandingAnim ? 'animate-landing-delay-2' : 'opacity-0'
-            }`}>
+            <div className="p-8 bg-bg-surface border border-border rounded-xl space-y-4 hover-glow-card group cursor-pointer scroll-reveal scroll-reveal-delay-2">
               <div className="w-12 h-12 rounded-lg bg-tech-blue/15 border border-tech-blue/30 flex items-center justify-center text-tech-blue group-hover:scale-110 transition-transform">
                 <Sparkles className="w-6 h-6" />
               </div>
@@ -321,9 +338,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Block 3 */}
-            <div className={`p-8 bg-bg-surface border border-border rounded-xl space-y-4 hover-glow-card group cursor-pointer ${
-              startLandingAnim ? 'animate-landing-delay-3' : 'opacity-0'
-            }`}>
+            <div className="p-8 bg-bg-surface border border-border rounded-xl space-y-4 hover-glow-card group cursor-pointer scroll-reveal scroll-reveal-delay-3">
               <div className="w-12 h-12 rounded-lg bg-tech-blue/15 border border-tech-blue/30 flex items-center justify-center text-tech-blue group-hover:scale-110 transition-transform">
                 <FileText className="w-6 h-6" />
               </div>
@@ -342,12 +357,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ========================================================================= */}
-      {/* PRODUCT WORKFLOW SECTION                                                  */}
+      {/* PRODUCT WORKFLOW SECTION (SCROLL REVEAL)                                  */}
       {/* ========================================================================= */}
       <section id="how-it-works" className="py-24 px-4 sm:px-8 max-w-7xl mx-auto space-y-16">
-        <div className={`text-center space-y-3 max-w-2xl mx-auto ${
-          startLandingAnim ? 'animate-landing-delay-1' : 'opacity-0'
-        }`}>
+        <div className="text-center space-y-3 max-w-2xl mx-auto scroll-reveal">
           <div className="text-xs font-semibold text-tech-blue uppercase tracking-widest">
             ENGINEERING WORKFLOW
           </div>
@@ -362,9 +375,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* 4 Steps Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Step 1 */}
-          <div className={`p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative hover-glow-card cursor-pointer ${
-            startLandingAnim ? 'animate-landing-delay-1' : 'opacity-0'
-          }`}>
+          <div className="p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative hover-glow-card cursor-pointer scroll-reveal scroll-reveal-delay-1">
             <div className="text-3xl font-extrabold text-tech-blue font-mono">01</div>
             <div className="space-y-1.5">
               <h4 className="text-base font-bold text-white">Upload Hardware</h4>
@@ -378,9 +389,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Step 2 */}
-          <div className={`p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative hover-glow-card cursor-pointer ${
-            startLandingAnim ? 'animate-landing-delay-2' : 'opacity-0'
-          }`}>
+          <div className="p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative hover-glow-card cursor-pointer scroll-reveal scroll-reveal-delay-2">
             <div className="text-3xl font-extrabold text-tech-blue font-mono">02</div>
             <div className="space-y-1.5">
               <h4 className="text-base font-bold text-white">Upload Firmware</h4>
@@ -394,9 +403,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Step 3 */}
-          <div className={`p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative hover-glow-card cursor-pointer ${
-            startLandingAnim ? 'animate-landing-delay-2' : 'opacity-0'
-          }`}>
+          <div className="p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative hover-glow-card cursor-pointer scroll-reveal scroll-reveal-delay-2">
             <div className="text-3xl font-extrabold text-tech-blue font-mono">03</div>
             <div className="space-y-1.5">
               <h4 className="text-base font-bold text-white">FirmWhere Checks</h4>
@@ -410,9 +417,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Step 4 */}
-          <div className={`p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative hover-glow-card cursor-pointer ${
-            startLandingAnim ? 'animate-landing-delay-3' : 'opacity-0'
-          }`}>
+          <div className="p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative hover-glow-card cursor-pointer scroll-reveal scroll-reveal-delay-3">
             <div className="text-3xl font-extrabold text-tech-blue font-mono">04</div>
             <div className="space-y-1.5">
               <h4 className="text-base font-bold text-white">Fix & Re-check</h4>
@@ -428,14 +433,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ========================================================================= */}
-      {/* RESULT PREVIEW SECTION                                                    */}
+      {/* RESULT PREVIEW SECTION (SCROLL REVEAL)                                    */}
       {/* ========================================================================= */}
       <section id="validation" className="py-20 bg-bg-surface/50 border-y border-border px-4 sm:px-8">
         <div className="max-w-6xl mx-auto space-y-10">
           
-          <div className={`text-center space-y-3 max-w-2xl mx-auto ${
-            startLandingAnim ? 'animate-landing-delay-1' : 'opacity-0'
-          }`}>
+          <div className="text-center space-y-3 max-w-2xl mx-auto scroll-reveal">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               See what FirmWhere finds.
             </h2>
@@ -445,9 +448,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Realistic Miniature Results Interface */}
-          <div className={`bg-bg-surface border border-border rounded-xl p-6 shadow-2xl space-y-6 hover-glow-card ${
-            startLandingAnim ? 'animate-landing-delay-2' : 'opacity-0'
-          }`}>
+          <div className="bg-bg-surface border border-border rounded-xl p-6 shadow-2xl space-y-6 hover-glow-card scroll-reveal scroll-reveal-delay-1">
             
             {/* Header row */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
@@ -541,19 +542,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ========================================================================= */}
-      {/* TRUST / POSITIONING SECTION                                               */}
+      {/* TRUST / POSITIONING SECTION (SCROLL REVEAL)                               */}
       {/* ========================================================================= */}
       <section id="supported-boards" className="py-20 px-4 sm:px-8 max-w-6xl mx-auto space-y-8 text-center">
-        <h3 className={`text-xl sm:text-2xl font-bold text-white tracking-tight max-w-2xl mx-auto ${
-          startLandingAnim ? 'animate-landing-delay-1' : 'opacity-0'
-        }`}>
+        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight max-w-2xl mx-auto scroll-reveal">
           Built for engineers who care about getting hardware and firmware right the first time.
         </h3>
 
         {/* Capability Chips */}
-        <div className={`flex flex-wrap items-center justify-center gap-3 max-w-3xl mx-auto pt-2 ${
-          startLandingAnim ? 'animate-landing-delay-2' : 'opacity-0'
-        }`}>
+        <div className="flex flex-wrap items-center justify-center gap-3 max-w-3xl mx-auto pt-2 scroll-reveal scroll-reveal-delay-1">
           {[
             "STM32F4 Family",
             "C / C++ HAL",
@@ -575,12 +572,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ========================================================================= */}
-      {/* FINAL CTA SECTION                                                         */}
+      {/* FINAL CTA SECTION (SCROLL REVEAL)                                         */}
       {/* ========================================================================= */}
       <section className="py-20 bg-gradient-to-b from-bg-surface to-bg-dark border-t border-border px-4 sm:px-8 text-center">
-        <div className={`max-w-3xl mx-auto space-y-6 ${
-          startLandingAnim ? 'animate-landing-delay-1' : 'opacity-0'
-        }`}>
+        <div className="max-w-3xl mx-auto space-y-6 scroll-reveal">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
             Ready to check your project?
           </h2>

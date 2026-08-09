@@ -94,33 +94,42 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
           )}
         </div>
 
-        {/* Dynamic Summary Cards */}
+        {/* Dynamic Summary Cards with Cool Hover Animations */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Problems (Critical) */}
-          <div className="p-4 bg-bg-elevated border border-status-critical/30 rounded flex items-center justify-between">
+          <div 
+            onClick={() => setSelectedTab('critical')}
+            className="p-4 bg-bg-elevated border border-status-critical/30 rounded flex items-center justify-between hover-glow-card cursor-pointer hover:border-status-critical/60 transition-all"
+          >
             <div>
               <div className="text-xs text-gray-400 font-medium">Problems</div>
               <div className="text-xl font-bold text-status-critical mt-0.5">{summary.criticalCount}</div>
             </div>
-            <ShieldAlert className="w-6 h-6 text-status-critical/80" />
+            <ShieldAlert className="w-6 h-6 text-status-critical/80 transition-transform group-hover:scale-110" />
           </div>
 
           {/* Things to Check (Warning) */}
-          <div className="p-4 bg-bg-elevated border border-status-warning/30 rounded flex items-center justify-between">
+          <div 
+            onClick={() => setSelectedTab('warning')}
+            className="p-4 bg-bg-elevated border border-status-warning/30 rounded flex items-center justify-between hover-glow-card cursor-pointer hover:border-status-warning/60 transition-all"
+          >
             <div>
               <div className="text-xs text-gray-400 font-medium">Things to Check</div>
               <div className="text-xl font-bold text-status-warning mt-0.5">{summary.warningCount}</div>
             </div>
-            <AlertTriangle className="w-6 h-6 text-status-warning/80" />
+            <AlertTriangle className="w-6 h-6 text-status-warning/80 transition-transform group-hover:scale-110" />
           </div>
 
           {/* Checks Passed */}
-          <div className="p-4 bg-bg-elevated border border-status-success/30 rounded flex items-center justify-between">
+          <div 
+            onClick={() => setSelectedTab('passed')}
+            className="p-4 bg-bg-elevated border border-status-success/30 rounded flex items-center justify-between hover-glow-card cursor-pointer hover:border-status-success/60 transition-all"
+          >
             <div>
               <div className="text-xs text-gray-400 font-medium">Checks Passed</div>
               <div className="text-xl font-bold text-status-success mt-0.5">{summary.passedCount}</div>
             </div>
-            <CheckCircle2 className="w-6 h-6 text-status-success/80" />
+            <CheckCircle2 className="w-6 h-6 text-status-success/80 transition-transform group-hover:scale-110" />
           </div>
         </div>
       </div>
@@ -170,10 +179,10 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
           filteredFindings.map((finding) => (
             <div
               key={finding.id}
-              className={`p-5 bg-bg-surface border rounded-lg space-y-4 transition ${
-                finding.severity === 'critical' ? 'border-status-critical/40' :
-                finding.severity === 'warning' ? 'border-status-warning/40' :
-                'border-status-success/30'
+              className={`p-5 bg-bg-surface border rounded-lg space-y-4 hover-glow-card transition-all ${
+                finding.severity === 'critical' ? 'border-status-critical/40 hover:border-status-critical/70' :
+                finding.severity === 'warning' ? 'border-status-warning/40 hover:border-status-warning/70' :
+                'border-status-success/30 hover:border-status-success/60'
               }`}
             >
               {/* Card Header */}

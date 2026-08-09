@@ -19,6 +19,9 @@ export function App() {
   const [isBackendConnected, setIsBackendConnected] = useState<boolean>(true);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
 
+  // Intro animation visit tracking
+  const [isInitialAppVisit, setIsInitialAppVisit] = useState<boolean>(true);
+
   // Editor target state for line jumping
   const [editorTarget, setEditorTarget] = useState<{ filename: string; line: number } | null>(null);
 
@@ -109,78 +112,90 @@ export function App() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-bg-dark text-gray-100 font-sans selection:bg-tech-blue selection:text-white">
-      {/* Fixed Top Header */}
-      <AppHeader
-        currentProject={currentProject}
-        activeView={activeView}
-        setActiveView={setActiveView}
-        isBackendConnected={isBackendConnected}
-        onRunAnalysis={handleRunAnalysis}
-        onLoadDemo={handleLoadDemo}
-        isAnalyzing={isAnalyzing}
-      />
+    <div className="h-screen w-screen flex overflow-hidden bg-bg-dark text-gray-100 font-sans selection:bg-tech-blue selection:text-white">
+      {/* Render sidebar strictly on internal pages, NOT on Landing page */}
+      {activeView !== 'landing' && (
+        <AppSidebar
+          activeView={activeView}
+          setActiveView={setActiveView}
+          currentProject={currentProject}
+        />
+      )}
 
-      {/* Main App Container */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Render sidebar strictly on internal pages, NOT on Landing page */}
-        {activeView !== 'landing' && (
-          <AppSidebar
-            activeView={activeView}
-            setActiveView={setActiveView}
-            currentProject={currentProject}
-          />
-        )}
+      {/* Main Outer Scroll Container: Encompasses Sticky Translucent 80% Header + Content */}
+      <div className="flex-1 h-full flex flex-col overflow-y-auto relative">
+        {/* Sticky Translucent 80% Header with Backdrop Blur */}
+        <AppHeader
+          currentProject={currentProject}
+          activeView={activeView}
+          setActiveView={setActiveView}
+          isBackendConnected={isBackendConnected}
+          onRunAnalysis={handleRunAnalysis}
+          onLoadDemo={handleLoadDemo}
+          isAnalyzing={isAnalyzing}
+        />
 
-        {/* Scrollable Right Content Area */}
-        <main className={`flex-1 h-full overflow-y-auto bg-bg-dark ${activeView === 'landing' ? 'p-0' : 'p-4 sm:p-6'}`}>
+        {/* Page Content Area */}
+        <main className={`flex-1 bg-bg-dark ${activeView === 'landing' ? 'p-0' : 'p-4 sm:p-6'}`}>
           {activeView === 'landing' && (
             <LandingPage
               onAnalyzeProject={() => setActiveView('upload')}
               onLoadDemo={handleLoadDemo}
+              isInitialAppVisit={isInitialAppVisit}
+              onIntroComplete={() => setIsInitialAppVisit(false)}
             />
           )}
 
           {activeView === 'results' && (
-            <ResultsDashboard
-              analysisResult={analysisResult}
-              onReanalyze={handleRunAnalysis}
-              isAnalyzing={isAnalyzing}
-              onOpenPinMap={() => setActiveView('pinmap')}
-              onOpenInEditor={handleOpenInEditor}
-            />
+            <div key={`view-results`} className="animate-page-entrance">
+              <ResultsDashboard
+                analysisResult={analysisResult}
+                onReanalyze={handleRunAnalysis}
+                isAnalyzing={isAnalyzing}
+                onOpenPinMap={() => setActiveView('pinmap')}
+                onOpenInEditor={handleOpenInEditor}
+              />
+            </div>
           )}
 
           {activeView === 'pinmapping' && (
-            <PinMappingTable
-              project={currentProject}
-              analysisResult={analysisResult}
-              onOpenInEditor={handleOpenInEditor}
-              onOpenMCU={handleOpenMCU}
-            />
+            <div key={`view-pinmapping`} className="animate-page-entrance">
+              <PinMappingTable
+                project={currentProject}
+                analysisResult={analysisResult}
+                onOpenInEditor={handleOpenInEditor}
+                onOpenMCU={handleOpenMCU}
+              />
+            </div>
           )}
 
           {activeView === 'editor' && (
-            <FirmwareEditor
-              project={currentProject}
-              analysisResult={analysisResult}
-              initialFileName={editorTarget?.filename}
-              initialLineNumber={editorTarget?.line}
-              onAnalysisUpdated={handleAnalysisUpdatedFromEditor}
-            />
+            <div key={`view-editor`} className="animate-page-entrance">
+              <FirmwareEditor
+                project={currentProject}
+                analysisResult={analysisResult}
+                initialFileName={editorTarget?.filename}
+                initialLineNumber={editorTarget?.line}
+                onAnalysisUpdated={handleAnalysisUpdatedFromEditor}
+              />
+            </div>
           )}
 
           {activeView === 'pinmap' && (
-            <MCUPinMap
-              analysisResult={analysisResult}
-            />
+            <div key={`view-pinmap`} className="animate-page-entrance">
+              <MCUPinMap
+                analysisResult={analysisResult}
+              />
+            </div>
           )}
 
           {activeView === 'upload' && (
-            <CreateProjectWizard
-              onProjectCreated={handleProjectCreated}
-              onLoadDemo={handleLoadDemo}
-            />
+            <div key={`view-upload`} className="animate-page-entrance">
+              <CreateProjectWizard
+                onProjectCreated={handleProjectCreated}
+                onLoadDemo={handleLoadDemo}
+              />
+            </div>
           )}
         </main>
       </div>

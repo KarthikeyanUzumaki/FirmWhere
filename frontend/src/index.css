@@ -24,6 +24,9 @@
   text-transform: uppercase;
 }
 
+/* Custom Header Height Utility */
+@utility h-23 { height: 5.75rem; }
+
 /* Calm Engineering Surface Utilities */
 @utility bg-bg-dark { background-color: #0B0D0F; }
 @utility bg-bg-surface { background-color: #121518; }
@@ -76,6 +79,24 @@
   100% {
     opacity: 1;
     transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes pageEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+    filter: blur(6px);
+  }
+  60% {
+    opacity: 0.95;
+    transform: translateY(-2px) scale(1.005);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
     filter: blur(0px);
   }
 }
@@ -135,18 +156,29 @@
   }
 }
 
-@keyframes scanline {
-  0% {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.4;
-  }
-  100% {
-    transform: translateY(100%);
-    opacity: 0;
-  }
+/* Scroll Animation Utilities */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(36px) scale(0.96);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.scroll-reveal-delay-1 {
+  transition-delay: 0.15s;
+}
+
+.scroll-reveal-delay-2 {
+  transition-delay: 0.3s;
+}
+
+.scroll-reveal-delay-3 {
+  transition-delay: 0.45s;
 }
 
 /* Entrance Animation Classes — 1.5 Second Completion Curves */
@@ -172,6 +204,10 @@
 .animate-visual-3d-entry {
   animation: visual3dEntry 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
   opacity: 0;
+}
+
+.animate-page-entrance {
+  animation: pageEntrance 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-logo-intro {

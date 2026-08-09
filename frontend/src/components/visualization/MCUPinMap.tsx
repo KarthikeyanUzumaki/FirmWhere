@@ -152,8 +152,10 @@ export const MCUPinMap: React.FC<MCUPinMapProps> = ({ analysisResult }) => {
                 <button
                   key={`${p.pinNum}-${p.pinName}`}
                   onClick={() => p.isGpio && setSelectedPinName(p.pinName)}
-                  className={`p-2 rounded border flex flex-col items-center justify-center transition text-center ${getPinCellClasses(p.pinName, p.isGpio)} ${
-                    isSelected ? 'ring-2 ring-tech-blue ring-offset-1 ring-offset-bg-dark' : ''
+                  className={`p-2 rounded border flex flex-col items-center justify-center transition-all duration-200 ${
+                    p.isGpio ? 'hover:scale-115 hover:z-20 hover:shadow-lg hover:shadow-tech-blue/30 cursor-pointer' : 'cursor-default opacity-60'
+                  } ${getPinCellClasses(p.pinName, p.isGpio)} ${
+                    isSelected ? 'ring-2 ring-tech-blue ring-offset-1 ring-offset-bg-dark scale-105 shadow-md' : ''
                   }`}
                 >
                   <span className="text-[9px] opacity-50 leading-none">#{p.pinNum}</span>

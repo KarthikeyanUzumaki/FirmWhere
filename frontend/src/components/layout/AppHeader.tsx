@@ -52,7 +52,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   ];
 
   return (
-    <header className="h-23 bg-bg-surface/40 border-b border-white/10 flex items-center justify-between px-4 sm:px-8 sticky top-0 z-40 select-none shadow-lg shadow-black/30 transition-all backdrop-blur-md">
+    <header className="h-23 bg-bg-surface/80 backdrop-blur-md sticky top-0 z-50 border-b border-white/[0.04] flex items-center justify-between px-4 sm:px-8 select-none shadow-xl shadow-black/40 transition-all">
       {/* LEFT: Mobile Menu Button + Logo / Wordmark */}
       <div className="flex items-center space-x-3">
         <button
