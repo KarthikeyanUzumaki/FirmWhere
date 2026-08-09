@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, FileText, Code2, ShieldAlert, ChevronDown, ChevronUp } from 'lucide-react';
 import { Finding } from '../../types';
+import { ModalPortal } from '../ui/ModalPortal';
 
 interface EvidenceViewerProps {
   finding: Finding | null;
@@ -23,7 +24,8 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
   const fwEvidence = finding.evidence.filter(e => e.type === 'firmware');
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <ModalPortal onClose={onClose}>
+      <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-bg-surface border border-border rounded-lg max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden font-sans text-xs">
         {/* Drawer Header */}
         <div className="p-4 bg-bg-elevated border-b border-border flex items-center justify-between">
@@ -187,5 +189,6 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 };

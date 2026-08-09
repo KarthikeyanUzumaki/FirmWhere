@@ -50,6 +50,15 @@ export interface AnalysisSummary {
   totalChecks: number;
 }
 
+export interface ArchitectureCheck {
+  selectedMCU: string;
+  selectedArchitecture: 'stm32' | 'esp32';
+  detectedHardwareArchitecture: 'stm32' | 'esp32' | 'unknown';
+  detectedFirmwareArchitecture: 'stm32' | 'esp32' | 'unknown';
+  compatible: boolean;
+  reason: string;
+}
+
 export interface AnalysisResult {
   projectId: string;
   timestamp: string;
@@ -57,6 +66,8 @@ export interface AnalysisResult {
   summary: AnalysisSummary;
   findings: Finding[];
   pinStatusMap: Record<string, PinStatusInfo>;
+  status?: 'valid' | 'architecture_mismatch' | 'unknown_architecture';
+  architectureCheck?: ArchitectureCheck;
 }
 
 export interface HardwareAssignment {

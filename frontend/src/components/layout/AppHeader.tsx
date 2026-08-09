@@ -1,30 +1,37 @@
 import React, { useState } from 'react';
 import { 
   ShieldCheck, Cpu, RefreshCw, Layers, ArrowRight, Menu, X,
-  Home, LayoutDashboard, Code2, FolderKey
+  Home, LayoutDashboard, Code2, FolderKey, Network, AlertTriangle
 } from 'lucide-react';
-import { Project } from '../../types';
+import { Project, AnalysisResult } from '../../types';
 
 interface AppHeaderProps {
   currentProject: Project | null;
+  analysisResult?: AnalysisResult | null;
   activeView: string;
   setActiveView: (view: string) => void;
   isBackendConnected: boolean;
   onRunAnalysis: () => void;
   onLoadDemo: () => void;
+  onAnalyzeProject?: () => void;
   isAnalyzing: boolean;
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
   currentProject,
+  analysisResult,
   activeView,
   setActiveView,
   isBackendConnected,
   onRunAnalysis,
   onLoadDemo,
+  onAnalyzeProject,
   isAnalyzing
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
+  const isMismatch = analysisResult?.status === 'architecture_mismatch' || 
+    (analysisResult?.architectureCheck && !analysisResult.architectureCheck.compatible);
 
   const scrollToSection = (id: string) => {
     if (activeView !== 'landing') {
@@ -40,11 +47,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   };
 
   const isLanding = activeView === 'landing';
-  const problemCount = currentProject?.lastAnalysisResult?.summary.criticalCount || 0;
 
   const mobileNavItems = [
     { id: 'landing', label: 'Overview', icon: Home },
     { id: 'results', label: 'Results', icon: LayoutDashboard },
+    { id: 'hwmap', label: 'Hardware Map', icon: Network },
     { id: 'pinmapping', label: 'Pin Mapping', icon: Layers },
     { id: 'editor', label: 'Firmware Editor', icon: Code2 },
     { id: 'pinmap', label: 'MCU Pinout', icon: Cpu },
@@ -81,8 +88,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         {!isLanding && currentProject && (
           <div className="hidden lg:flex items-center space-x-2 text-xs font-sans text-gray-400 pl-4 border-l border-border">
             <span>Board:</span>
-            <div className="flex items-center space-x-1.5 px-2.5 py-1 bg-bg-elevated border border-border rounded text-gray-200">
-              <Cpu className="w-3.5 h-3.5 text-tech-blue" />
+            <div className={`flex items-center space-x-1.5 px-2.5 py-1 bg-bg-elevated border rounded ${
+              isMismatch ? 'border-amber-500/40 text-amber-300 font-bold' : 'border-border text-gray-200'
+            }`}>
+              <Cpu className={`w-3.5 h-3.5 ${isMismatch ? 'text-amber-400' : 'text-tech-blue'}`} />
               <span className="font-medium font-mono text-[11px]">{currentProject.mcuTarget}</span>
             </div>
             <span className="text-gray-500 font-mono text-[11px]">{currentProject.boardRevision}</span>
@@ -123,10 +132,17 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
       {/* RIGHT: CTAs & Actions */}
       <div className="flex items-center space-x-3">
         {!isLanding && (
-          <div className="hidden md:flex items-center space-x-1.5 text-xs text-gray-400 px-2.5 py-1 bg-bg-elevated border border-border rounded">
-            <span className={`w-2 h-2 rounded-full ${isBackendConnected ? 'bg-status-success' : 'bg-status-warning'}`} />
-            <span>{isBackendConnected ? 'Analysis ready' : 'Sample preview'}</span>
-          </div>
+          isMismatch ? (
+            <div className="hidden md:flex items-center space-x-1.5 text-xs font-semibold px-2.5 py-1 bg-amber-500/15 border border-amber-500/30 text-amber-400 rounded">
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              <span>Board mismatch</span>
+            </div>
+          ) : (
+            <div className="hidden md:flex items-center space-x-1.5 text-xs text-gray-400 px-2.5 py-1 bg-bg-elevated border border-border rounded">
+              <span className={`w-2 h-2 rounded-full ${isBackendConnected ? 'bg-status-success' : 'bg-status-warning'}`} />
+              <span>{isBackendConnected ? 'Analysis ready' : 'Sample preview'}</span>
+            </div>
+          )
         )}
 
         <button
@@ -139,11 +155,20 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
         {isLanding ? (
           <button
-            onClick={() => setActiveView('upload')}
+            onClick={onAnalyzeProject || (() => setActiveView('upload'))}
             className="px-4 py-2 text-xs font-semibold text-white bg-tech-blue hover:bg-blue-600 rounded-lg flex items-center space-x-1.5 transition shadow-md shadow-tech-blue/20"
           >
             <span>Check a Project</span>
             <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        ) : isMismatch ? (
+          <button
+            disabled={true}
+            className="px-4 py-2 text-xs font-semibold text-amber-400/80 bg-amber-950/30 border border-amber-500/30 rounded-lg flex items-center space-x-1.5 opacity-70 cursor-not-allowed"
+            title="Resolve board mismatch to run validation"
+          >
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>Resolve board mismatch</span>
           </button>
         ) : (
           <button

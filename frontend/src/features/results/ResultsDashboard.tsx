@@ -13,6 +13,8 @@ interface ResultsDashboardProps {
   isAnalyzing: boolean;
   onOpenPinMap?: () => void;
   onOpenInEditor?: (filename: string, line: number) => void;
+  onChangeMCU?: () => void;
+  onReplaceFiles?: () => void;
 }
 
 export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
@@ -20,7 +22,9 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
   onReanalyze,
   isAnalyzing,
   onOpenPinMap,
-  onOpenInEditor
+  onOpenInEditor,
+  onChangeMCU,
+  onReplaceFiles
 }) => {
   const [selectedTab, setSelectedTab] = useState<string>('critical');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -43,6 +47,9 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
     );
   }
 
+  const isArchMismatch = analysisResult.architectureCheck && !analysisResult.architectureCheck.compatible;
+  const arch = analysisResult.architectureCheck;
+
   const { summary, findings } = analysisResult;
 
   // Sort: critical → warning → passed
@@ -58,218 +65,254 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
       (selectedTab === 'warning' && f.severity === 'warning') ||
       (selectedTab === 'passed' && f.severity === 'passed');
 
-    const matchesQuery = searchQuery === '' || 
+    const matchesSearch = searchQuery === '' || 
       f.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       f.resource.toLowerCase().includes(searchQuery.toLowerCase()) ||
       f.hardwareAssignment.toLowerCase().includes(searchQuery.toLowerCase()) ||
       f.firmwareAssignment.toLowerCase().includes(searchQuery.toLowerCase());
 
-    return matchesTab && matchesQuery;
+    return matchesTab && matchesSearch;
   });
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto py-4 font-sans">
-      {/* Top Human Summary Header */}
-      <div className="p-6 bg-bg-surface border border-border rounded-lg space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
-          <div>
-            <h1 className="text-2xl font-bold text-white tracking-tight">
-              {summary.criticalCount > 0 ? "Your project needs attention" : "All checks passed"}
-            </h1>
-            <p className="text-sm text-gray-300 mt-1">
-              {summary.criticalCount > 0 
-                ? `We found ${summary.criticalCount} ${summary.criticalCount === 1 ? 'problem' : 'problems'} that may affect how your project works.`
-                : "Your hardware map and firmware configuration are consistent."}
-            </p>
+    <div className="space-y-6 font-sans">
+      {/* Header Bar with Health Score */}
+      <div className="p-4 bg-bg-surface border border-border rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg shadow-black/20">
+        <div className="flex items-center space-x-4">
+          <div className={`w-14 h-14 rounded-full flex flex-col items-center justify-center border-2 font-mono ${
+            analysisResult.healthScore > 80 ? 'border-status-success text-status-success bg-status-success/10' :
+            analysisResult.healthScore > 50 ? 'border-status-warning text-status-warning bg-status-warning/10' :
+            'border-status-critical text-status-critical bg-status-critical/10'
+          }`}>
+            <span className="text-lg font-extrabold leading-none">{analysisResult.healthScore}</span>
+            <span className="text-[9px] opacity-75">Health</span>
           </div>
 
+          <div>
+            <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <span>Validation Summary</span>
+            </h2>
+            <p className="text-xs text-gray-400">
+              Deterministic validation engine results for hardware and firmware configuration.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center space-x-2">
           {onOpenPinMap && (
             <button
               onClick={onOpenPinMap}
-              className="px-3.5 py-1.5 bg-bg-elevated hover:bg-border text-gray-200 hover:text-white rounded border border-border text-xs font-medium flex items-center space-x-1.5 shrink-0 transition"
+              className="px-3 py-1.5 bg-bg-elevated hover:bg-border text-gray-200 text-xs font-medium rounded border border-border flex items-center space-x-1.5 transition"
             >
-              <Cpu className="w-4 h-4 text-tech-blue" />
-              <span>View MCU Pinout</span>
+              <Cpu className="w-3.5 h-3.5 text-tech-blue" />
+              <span>Inspect MCU Pinout</span>
             </button>
           )}
-        </div>
 
-        {/* Dynamic Summary Cards with Cool Hover Animations */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Problems (Critical) */}
-          <div 
-            onClick={() => setSelectedTab('critical')}
-            className="p-4 bg-bg-elevated border border-status-critical/30 rounded flex items-center justify-between hover-glow-card cursor-pointer hover:border-status-critical/60 transition-all"
+          <button
+            onClick={onReanalyze}
+            disabled={isAnalyzing}
+            className="px-3.5 py-1.5 bg-tech-blue hover:bg-blue-600 disabled:opacity-50 text-white text-xs font-semibold rounded flex items-center space-x-1.5 transition"
           >
-            <div>
-              <div className="text-xs text-gray-400 font-medium">Problems</div>
-              <div className="text-xl font-bold text-status-critical mt-0.5">{summary.criticalCount}</div>
-            </div>
-            <ShieldAlert className="w-6 h-6 text-status-critical/80 transition-transform group-hover:scale-110" />
-          </div>
-
-          {/* Things to Check (Warning) */}
-          <div 
-            onClick={() => setSelectedTab('warning')}
-            className="p-4 bg-bg-elevated border border-status-warning/30 rounded flex items-center justify-between hover-glow-card cursor-pointer hover:border-status-warning/60 transition-all"
-          >
-            <div>
-              <div className="text-xs text-gray-400 font-medium">Things to Check</div>
-              <div className="text-xl font-bold text-status-warning mt-0.5">{summary.warningCount}</div>
-            </div>
-            <AlertTriangle className="w-6 h-6 text-status-warning/80 transition-transform group-hover:scale-110" />
-          </div>
-
-          {/* Checks Passed */}
-          <div 
-            onClick={() => setSelectedTab('passed')}
-            className="p-4 bg-bg-elevated border border-status-success/30 rounded flex items-center justify-between hover-glow-card cursor-pointer hover:border-status-success/60 transition-all"
-          >
-            <div>
-              <div className="text-xs text-gray-400 font-medium">Checks Passed</div>
-              <div className="text-xl font-bold text-status-success mt-0.5">{summary.passedCount}</div>
-            </div>
-            <CheckCircle2 className="w-6 h-6 text-status-success/80 transition-transform group-hover:scale-110" />
-          </div>
+            <RefreshCw className={`w-3.5 h-3.5 ${isAnalyzing ? 'animate-spin' : ''}`} />
+            <span>Re-Check</span>
+          </button>
         </div>
       </div>
 
-      {/* Filter Tabs & Search */}
-      <div className="p-3 bg-bg-surface border border-border rounded-lg flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <div className="flex items-center space-x-1">
-          {[
-            { id: 'critical', label: `Problems (${summary.criticalCount})` },
-            { id: 'warning', label: `Warnings (${summary.warningCount})` },
-            { id: 'passed', label: `Passed (${summary.passedCount})` },
-            { id: 'all', label: `All (${findings.length})` },
-          ].map((tab) => (
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div 
+          onClick={() => setSelectedTab('critical')}
+          className={`p-3 rounded-lg border cursor-pointer transition ${
+            selectedTab === 'critical' ? 'bg-status-critical/15 border-status-critical' : 'bg-bg-surface border-border hover:border-gray-600'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-gray-300">Needs Attention</span>
+            <ShieldAlert className="w-4 h-4 text-status-critical" />
+          </div>
+          <div className="text-xl font-extrabold text-status-critical mt-1">{summary.criticalCount}</div>
+        </div>
+
+        <div 
+          onClick={() => setSelectedTab('warning')}
+          className={`p-3 rounded-lg border cursor-pointer transition ${
+            selectedTab === 'warning' ? 'bg-status-warning/15 border-status-warning' : 'bg-bg-surface border-border hover:border-gray-600'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-gray-300">Check This</span>
+            <AlertTriangle className="w-4 h-4 text-status-warning" />
+          </div>
+          <div className="text-xl font-extrabold text-status-warning mt-1">{summary.warningCount}</div>
+        </div>
+
+        <div 
+          onClick={() => setSelectedTab('passed')}
+          className={`p-3 rounded-lg border cursor-pointer transition ${
+            selectedTab === 'passed' ? 'bg-status-success/15 border-status-success' : 'bg-bg-surface border-border hover:border-gray-600'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-gray-300">Looks Good</span>
+            <CheckCircle2 className="w-4 h-4 text-status-success" />
+          </div>
+          <div className="text-xl font-extrabold text-status-success mt-1">{summary.passedCount}</div>
+        </div>
+
+        <div 
+          onClick={() => setSelectedTab('all')}
+          className={`p-3 rounded-lg border cursor-pointer transition ${
+            selectedTab === 'all' ? 'bg-tech-blue/15 border-tech-blue' : 'bg-bg-surface border-border hover:border-gray-600'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-gray-300">Total Checks</span>
+            <FileText className="w-4 h-4 text-tech-blue" />
+          </div>
+          <div className="text-xl font-extrabold text-white mt-1">{summary.totalChecks}</div>
+        </div>
+      </div>
+
+      {/* Filter Tabs & Search Bar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex items-center space-x-1 p-1 bg-bg-surface border border-border rounded-lg text-xs font-medium">
+          {['critical', 'warning', 'passed', 'all'].map((tab) => (
             <button
-              key={tab.id}
-              onClick={() => setSelectedTab(tab.id)}
-              className={`px-3 py-1.5 rounded font-medium transition ${
-                selectedTab === tab.id
-                  ? 'bg-tech-blue text-white font-semibold'
-                  : 'text-gray-400 hover:text-white hover:bg-bg-elevated'
+              key={tab}
+              onClick={() => setSelectedTab(tab)}
+              className={`px-3 py-1.5 rounded capitalize transition ${
+                selectedTab === tab ? 'bg-tech-blue text-white font-bold' : 'text-gray-400 hover:text-white'
               }`}
             >
-              {tab.label}
+              {tab === 'critical' ? `Needs Attention (${summary.criticalCount})` :
+               tab === 'warning' ? `Check This (${summary.warningCount})` :
+               tab === 'passed' ? `Looks Good (${summary.passedCount})` : `All (${summary.totalChecks})`}
             </button>
           ))}
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5" />
+        <div className="relative">
+          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search pins or signals..."
+            placeholder="Search findings or resources..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 bg-bg-elevated border border-border rounded text-xs text-white placeholder-gray-500 focus:outline-none focus:border-tech-blue"
+            className="w-full sm:w-64 pl-9 pr-3 py-1.5 bg-bg-surface border border-border rounded-lg text-xs text-white placeholder-gray-500 focus:outline-none focus:border-tech-blue transition"
           />
         </div>
       </div>
 
-      {/* Problem Cards */}
-      <div className="space-y-4">
-        {filteredFindings.length === 0 ? (
-          <div className="p-8 text-center bg-bg-surface border border-border rounded text-gray-400 text-xs">
-            No items match your filter.
-          </div>
-        ) : (
+      {/* Findings List */}
+      <div className="space-y-3">
+        {filteredFindings.length > 0 ? (
           filteredFindings.map((finding) => (
             <div
               key={finding.id}
-              className={`p-5 bg-bg-surface border rounded-lg space-y-4 hover-glow-card transition-all ${
-                finding.severity === 'critical' ? 'border-status-critical/40 hover:border-status-critical/70' :
-                finding.severity === 'warning' ? 'border-status-warning/40 hover:border-status-warning/70' :
-                'border-status-success/30 hover:border-status-success/60'
-              }`}
+              className="p-4 bg-bg-surface border border-border hover:border-gray-600 rounded-lg space-y-3 transition shadow-md hover-glow-card"
             >
-              {/* Card Header */}
-              <div className="flex items-center justify-between border-b border-border pb-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/50 pb-2.5">
                 <div className="flex items-center space-x-2.5">
-                  <span className="font-mono text-xs font-bold text-white px-2.5 py-1 bg-bg-elevated border border-border rounded">
+                  {finding.severity === 'critical' && <ShieldAlert className="w-4 h-4 text-status-critical shrink-0" />}
+                  {finding.severity === 'warning' && <AlertTriangle className="w-4 h-4 text-status-warning shrink-0" />}
+                  {finding.severity === 'passed' && <CheckCircle2 className="w-4 h-4 text-status-success shrink-0" />}
+                  <span className="font-bold text-sm text-white">{finding.title}</span>
+                  <span className="font-mono text-xs px-2 py-0.5 bg-bg-elevated border border-border rounded text-tech-blue font-bold">
                     {finding.resource}
                   </span>
-                  <h3 className="text-sm font-semibold text-white">{finding.title}</h3>
                 </div>
 
-                <span className={`px-2.5 py-0.5 rounded text-[11px] font-medium uppercase tracking-wider ${
-                  finding.severity === 'critical' ? 'bg-status-critical/15 text-status-critical border border-status-critical/30' :
-                  finding.severity === 'warning' ? 'bg-status-warning/15 text-status-warning border border-status-warning/30' :
-                  'bg-status-success/15 text-status-success border border-status-success/30'
-                }`}>
-                  {finding.severity === 'critical' ? 'Problem' : finding.severity === 'warning' ? 'Check' : 'Passed'}
-                </span>
-              </div>
-
-              {/* Hardware vs Firmware Comparison */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-bg-elevated border border-border rounded space-y-1">
-                  <div className="text-[11px] text-gray-400 font-medium">Hardware Expectation</div>
-                  <div className="font-semibold text-white">{finding.hardwareAssignment}</div>
-                </div>
-
-                <div className="p-3 bg-bg-elevated border border-border rounded space-y-1">
-                  <div className="text-[11px] text-gray-400 font-medium">Firmware Configuration</div>
-                  <div className="font-semibold text-white">{finding.firmwareAssignment}</div>
+                <div className="flex items-center space-x-2 text-[11px]">
+                  <span className={`px-2 py-0.5 rounded font-semibold uppercase ${
+                    finding.severity === 'critical' ? 'bg-status-critical/20 text-status-critical' :
+                    finding.severity === 'warning' ? 'bg-status-warning/20 text-status-warning' :
+                    'bg-status-success/20 text-status-success'
+                  }`}>
+                    {finding.severity}
+                  </span>
                 </div>
               </div>
 
-              {/* Human Explanation & Action Buttons */}
-              <div className="p-3 bg-bg-card border border-border rounded flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <p className="text-gray-300 leading-relaxed">{finding.reason}</p>
+              {/* Assignment Details */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                <div className="p-2.5 bg-bg-elevated border border-border rounded space-y-1">
+                  <span className="text-[10px] text-gray-400 uppercase font-sans">Hardware Expects</span>
+                  <div className="text-gray-200 font-semibold">{finding.hardwareAssignment}</div>
+                </div>
 
-                <div className="flex items-center space-x-2 shrink-0">
-                  {onOpenInEditor && finding.evidence.some(e => e.type === 'firmware') && (
-                    <button
-                      onClick={() => {
-                        const fwEv = finding.evidence.find(e => e.type === 'firmware');
-                        if (fwEv) {
-                          const fname = fwEv.source.split(':')[0];
-                          onOpenInEditor(fname, fwEv.line);
-                        }
-                      }}
-                      className="px-3 py-1.5 bg-tech-blue hover:bg-blue-600 text-white rounded font-medium transition flex items-center space-x-1"
-                    >
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>Open in code</span>
-                    </button>
-                  )}
+                <div className="p-2.5 bg-bg-elevated border border-border rounded space-y-1">
+                  <span className="text-[10px] text-gray-400 uppercase font-sans">Firmware Configures</span>
+                  <div className="text-gray-200 font-semibold">{finding.firmwareAssignment}</div>
+                </div>
+              </div>
 
+              {/* Reason & Recommendation */}
+              <div className="text-xs text-gray-300 space-y-1 font-sans">
+                <p><strong className="text-white">Reason:</strong> {finding.reason}</p>
+                <p><strong className="text-tech-blue">Recommendation:</strong> {finding.recommendation}</p>
+              </div>
+
+              {/* Actions */}
+              <div className="flex items-center space-x-2 pt-1 border-t border-border/30 text-xs">
+                {finding.evidence.length > 0 && (
                   <button
                     onClick={() => setActiveEvidenceFinding(finding)}
-                    className="px-3 py-1.5 bg-bg-elevated hover:bg-border text-gray-200 hover:text-white rounded border border-border font-medium transition"
+                    className="px-2.5 py-1 bg-bg-elevated hover:bg-border text-gray-300 hover:text-white rounded border border-border flex items-center space-x-1.5 transition text-[11px]"
                   >
-                    View details
+                    <FileText className="w-3.5 h-3.5 text-tech-blue" />
+                    <span>View Evidence ({finding.evidence.length})</span>
                   </button>
+                )}
 
+                {onOpenInEditor && finding.evidence.find(e => e.type === 'firmware') && (
                   <button
-                    onClick={() => setActiveAIFinding(finding)}
-                    className="px-3 py-1.5 bg-tech-blue/20 hover:bg-tech-blue/30 text-tech-blue rounded border border-tech-blue/30 font-medium flex items-center space-x-1 transition"
+                    onClick={() => {
+                      const fwEv = finding.evidence.find(e => e.type === 'firmware');
+                      if (fwEv) {
+                        onOpenInEditor(fwEv.source.split(':')[0], fwEv.line);
+                      }
+                    }}
+                    className="px-2.5 py-1 bg-bg-elevated hover:bg-border text-gray-300 hover:text-white rounded border border-border flex items-center space-x-1.5 transition text-[11px]"
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Explain with AI</span>
+                    <span>Open in Code</span>
                   </button>
-                </div>
+                )}
+
+                <button
+                  onClick={() => setActiveAIFinding(finding)}
+                  className="px-2.5 py-1 bg-tech-blue/20 hover:bg-tech-blue/30 text-tech-blue rounded border border-tech-blue/30 flex items-center space-x-1.5 transition text-[11px] font-semibold"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-tech-blue" />
+                  <span>Explain Conflict</span>
+                </button>
               </div>
             </div>
           ))
+        ) : (
+          <div className="p-8 text-center bg-bg-surface border border-border rounded-lg text-gray-400 text-xs font-sans">
+            No findings match your filter or search query.
+          </div>
         )}
       </div>
 
-      {/* Progressive Disclosure Evidence Drawer */}
-      <EvidenceViewer
-        finding={activeEvidenceFinding}
-        onClose={() => setActiveEvidenceFinding(null)}
-        onOpenAIModal={(f) => setActiveAIFinding(f)}
-      />
+      {/* Modals */}
+      {activeEvidenceFinding && (
+        <EvidenceViewer
+          finding={activeEvidenceFinding}
+          onClose={() => setActiveEvidenceFinding(null)}
+          onOpenAIModal={(f) => setActiveAIFinding(f)}
+          onOpenInEditor={onOpenInEditor}
+        />
+      )}
 
-      {/* AI Explanation Modal */}
-      <AIExplanationModal
-        finding={activeAIFinding}
-        onClose={() => setActiveAIFinding(null)}
-      />
+      {activeAIFinding && (
+        <AIExplanationModal
+          finding={activeAIFinding}
+          onClose={() => setActiveAIFinding(null)}
+        />
+      )}
     </div>
   );
 };

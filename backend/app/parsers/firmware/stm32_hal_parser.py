@@ -43,8 +43,8 @@ def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> 
 
     assignments: List[FirmwareAssignment] = []
 
-    # Pre-pass: Check if file contains SPI_NSS_SOFT
-    spi_nss_soft = "SPI_NSS_SOFT" in content
+    # Pre-pass: Check if file contains SPI_NSS_SOFT (file-level)
+    spi_nss_soft_global = "SPI_NSS_SOFT" in content
 
     # Track DMA allocations
     dma_instances: Dict[str, str] = {}
@@ -55,6 +55,7 @@ def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> 
     pin_pattern = re.compile(r'GPIO_InitStruct\.Pin\s*=\s*([^;]+);')
     mode_pattern = re.compile(r'GPIO_InitStruct\.Mode\s*=\s*([^;]+);')
     af_pattern = re.compile(r'GPIO_InitStruct\.Alternate\s*=\s*([^;]+);')
+    nss_pattern = re.compile(r'GPIO_InitStruct\.NSS\s*=\s*(SPI_NSS_SOFT)\s*;')
     init_call_pattern = re.compile(r'HAL_GPIO_Init\s*\(\s*(GPIO[A-H])\s*,\s*&GPIO_InitStruct\s*\)')
 
     dma_inst_pattern = re.compile(r'(\w+)\.Instance\s*=\s*(DMA[12]_Stream[0-7]);')
@@ -63,6 +64,7 @@ def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> 
     current_pins: List[str] = []
     current_mode: Optional[str] = None
     current_af: Optional[str] = None
+    current_nss_soft: bool = False  # Track NSS soft for the CURRENT GPIO init block
     init_start_line = 0
 
     for line_idx, raw_line in enumerate(lines, 1):
@@ -103,6 +105,8 @@ def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> 
             raw_pins = m_pin.group(1)
             found_nums = re.findall(r'GPIO_PIN_(\d+|[0-1][0-5])', raw_pins)
             current_pins = found_nums
+            # Reset per-block state when we see a new Pin assignment
+            current_nss_soft = False
             continue
 
         m_mode = mode_pattern.search(line)
@@ -113,6 +117,12 @@ def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> 
         m_af = af_pattern.search(line)
         if m_af:
             current_af = m_af.group(1).strip()
+            continue
+
+        # Track NSS soft on the CURRENT init block
+        m_nss = nss_pattern.search(line)
+        if m_nss:
+            current_nss_soft = True
             continue
 
         m_init = init_call_pattern.search(line)
@@ -142,13 +152,16 @@ def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> 
                         else:
                             user_label = f"Alternate function ({af_name})"
 
+                # Determine NSS soft: current block OR file-level (only for PA4 if file-level)
+                is_nss_soft = current_nss_soft or (spi_nss_soft_global and pin_id == "PA4")
+
                 assignments.append(FirmwareAssignment(
                     pin=pin_id,
                     function=func_str,
                     userLabel=user_label,
                     mode=current_mode,
                     alternate_function=current_af,
-                    nss_mode="SPI_NSS_SOFT" if (pin_id == "PA4" and spi_nss_soft) else None,
+                    nss_mode="SPI_NSS_SOFT" if is_nss_soft else None,
                     source_file=filename,
                     line_number=init_start_line or line_idx,
                     raw_code=f"GPIO_InitStruct.Pin = GPIO_PIN_{pin_num};\nGPIO_InitStruct.Mode = {current_mode or 'GPIO_MODE_OUTPUT_PP'};\nHAL_GPIO_Init(GPIO{port_letter}, &GPIO_InitStruct);"
@@ -157,6 +170,7 @@ def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> 
             current_pins = []
             current_mode = None
             current_af = None
+            current_nss_soft = False
 
     # Process DMA allocations
     for handle, inst in dma_instances.items():

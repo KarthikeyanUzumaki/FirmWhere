@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, LayoutDashboard, Cpu, FolderKey, Code2, Layers } from 'lucide-react';
+import { Home, LayoutDashboard, Cpu, FolderKey, Code2, Layers, Network } from 'lucide-react';
 import { Project } from '../../types';
 
 interface AppSidebarProps {
@@ -18,6 +18,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   const navItems = [
     { id: 'landing', label: 'Overview', icon: Home, badge: null },
     { id: 'results', label: 'Results', icon: LayoutDashboard, badge: problemCount > 0 ? `${problemCount} problems` : null },
+    { id: 'hwmap', label: 'Hardware Map', icon: Network, badge: null },
     { id: 'pinmapping', label: 'Pin Mapping', icon: Layers, badge: null },
     { id: 'editor', label: 'Firmware Editor', icon: Code2, badge: null },
     { id: 'pinmap', label: 'MCU Pinout', icon: Cpu, badge: null },

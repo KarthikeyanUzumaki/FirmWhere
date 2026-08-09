@@ -5,14 +5,16 @@ from app.models.project import Project, CreateProjectRequest
 from app.models.resources import HardwareAssignment, FirmwareAssignment
 from app.models.validation import AnalysisResult
 from app.parsers.hardware.csv_json_parser import parse_hardware_map
-from app.parsers.firmware.stm32_hal_parser import parse_firmware_file
+from app.parsers.firmware.stm32_hal_parser import parse_firmware_file as parse_stm32_firmware
+from app.parsers.firmware.esp32_parser import parse_esp32_firmware_file as parse_esp32_firmware
 from app.validation.engine import run_validation_engine
 
 class ProjectService:
     def __init__(self):
         self._projects: Dict[str, Project] = {}
-        # Pre-seed with the official 1-Click STM32 Demo Project
+        # Pre-seed with official 1-Click STM32 Demo Project and ESP32 Demo Project
         self.load_sample_demo_project()
+        self.load_sample_esp32_demo_project()
 
     def list_projects(self) -> List[Project]:
         return list(self._projects.values())
@@ -35,6 +37,22 @@ class ProjectService:
         self._projects[pid] = project
         return project
 
+    def _parse_firmware(self, project: Project, content: str, filename: str) -> List[FirmwareAssignment]:
+        assignments: List[FirmwareAssignment] = []
+        has_stm = "HAL_GPIO_Init" in content or "GPIO_PIN_" in content or "GPIO_InitTypeDef" in content or "#include \"stm32" in content or "HAL_DMA_Init" in content
+        has_esp = "Wire.begin" in content or "SPI.begin" in content or "pinMode" in content or "gpio_set_direction" in content or filename.endswith(".cpp") or filename.endswith(".ino")
+
+        if has_stm:
+            assignments.extend(parse_stm32_firmware(content, filename))
+        if has_esp:
+            assignments.extend(parse_esp32_firmware(content, filename))
+
+        if not assignments:
+            # Fallback: try both parsers
+            assignments = parse_stm32_firmware(content, filename) or parse_esp32_firmware(content, filename)
+
+        return assignments
+
     def update_hardware_map(self, project_id: str, content: str, filename: str) -> Project:
         project = self.get_project(project_id)
         if not project:
@@ -51,7 +69,7 @@ class ProjectService:
         if not project:
             raise ValueError(f"Project {project_id} not found")
 
-        parsed = parse_firmware_file(content, filename)
+        parsed = self._parse_firmware(project, content, filename)
         if filename not in project.firmwareFiles:
             project.firmwareFiles.append(filename)
         project.firmwareResources.extend(parsed)
@@ -64,8 +82,7 @@ class ProjectService:
         if not project:
             raise ValueError(f"Project {project_id} not found")
 
-        parsed = parse_firmware_file(content, filename)
-        # Remove old parsed entries for this file
+        parsed = self._parse_firmware(project, content, filename)
         project.firmwareResources = [
             fw for fw in project.firmwareResources if fw.source_file != filename
         ]
@@ -73,11 +90,13 @@ class ProjectService:
         if filename not in project.firmwareFiles:
             project.firmwareFiles.append(filename)
         project.rawFirmwareFiles[filename] = content
-        
+
         result = run_validation_engine(
             project_id=project_id,
             hardware_assignments=project.hardwareResources,
-            firmware_assignments=project.firmwareResources
+            firmware_assignments=project.firmwareResources,
+            mcu_target=project.mcuTarget,
+            raw_firmware_files=project.rawFirmwareFiles
         )
         project.lastAnalysisResult = result
         project.updatedAt = datetime.now().isoformat()
@@ -91,113 +110,160 @@ class ProjectService:
         result = run_validation_engine(
             project_id=project_id,
             hardware_assignments=project.hardwareResources,
-            firmware_assignments=project.firmwareResources
+            firmware_assignments=project.firmwareResources,
+            mcu_target=project.mcuTarget,
+            raw_firmware_files=project.rawFirmwareFiles
         )
         project.lastAnalysisResult = result
         project.updatedAt = datetime.now().isoformat()
         return result
 
     def load_sample_demo_project(self) -> Project:
-        """
-        Loads official test bring-up project featuring PA5/PB6/PB7 pin configuration mismatches,
-        DMA2_Stream2 Channel 3 collision, and software SPI NSS PA4 compatibility.
-        """
-        demo_id = "sample-stm32-demo"
+        pid = "demo-stm32f446re"
         now = datetime.now().isoformat()
 
-        demo_csv = """component,interface,signal,pin,mode
-SPI_FLASH,SPI1,SCK,PA5,OUTPUT
-SPI_FLASH,SPI1,MISO,PA6,INPUT
-SPI_FLASH,SPI1,MOSI,PA7,OUTPUT
-SPI_FLASH,SPI1,NSS,PA4,OUTPUT
-MPU6050,I2C1,SDA,PB7,OPEN_DRAIN
-MPU6050,I2C1,SCL,PB6,OPEN_DRAIN
-OLED,I2C1,SDA,PB7,OPEN_DRAIN
-OLED,I2C1,SCL,PB6,OPEN_DRAIN
-STATUS_LED,GPIO,OUTPUT,PA0,OUTPUT
-USER_BUTTON,GPIO,INPUT,PC13,INPUT"""
+        demo_hw_csv = """component,interface,signal,pin
+SPI_FLASH,SPI1,SCK,PA5
+SPI_FLASH,SPI1,NSS,PA4
+MPU6050,I2C1,SCL,PB6
+MPU6050,I2C1,SDA,PB7
+OLED,I2C1,SCL,PB6
+OLED,I2C1,SDA,PB7
+"""
+        demo_fw_c = """#include "stm32f4xx_hal.h"
 
-        demo_c = """/* STM32F446RE Firmware Bringup - firmware_conflict.c */
-#include "stm32f4xx_hal.h"
+void SystemClock_Config(void);
+static void MX_GPIO_Init(void);
+static void MX_DMA_Init(void);
 
-void MX_GPIO_Init(void)
-{
+int main(void) {
+  HAL_Init();
+  SystemClock_Config();
+  MX_GPIO_Init();
+  MX_DMA_Init();
+
+  while (1) {
+  }
+}
+
+static void MX_GPIO_Init(void) {
   GPIO_InitTypeDef GPIO_InitStruct = {0};
 
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
-  __HAL_RCC_GPIOC_CLK_ENABLE();
 
-  /* PA4: Configured as GPIO Output for software SPI NSS (SPI_NSS_SOFT) */
-  GPIO_InitStruct.Pin = GPIO_PIN_4;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /* PA5: Configured as GPIO_MODE_OUTPUT_PP instead of SPI1_SCK AF05 */
+  /* PA5 output mode mismatch */
   GPIO_InitStruct.Pin = GPIO_PIN_5;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /* PB6: Configured as GPIO_MODE_OUTPUT_PP instead of I2C1_SCL */
-  GPIO_InitStruct.Pin = GPIO_PIN_6;
+  /* PB6/PB7 output mode mismatch */
+  GPIO_InitStruct.Pin = GPIO_PIN_6 | GPIO_PIN_7;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /* PB7: Configured as GPIO_MODE_OUTPUT_PP instead of I2C1_SDA */
-  GPIO_InitStruct.Pin = GPIO_PIN_7;
+  /* PA4 correct SPI NSS soft (software-controlled chip select) */
+  GPIO_InitStruct.Pin = GPIO_PIN_4;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  GPIO_InitStruct.NSS = SPI_NSS_SOFT;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+}
 
-  /* DMA Conflict: Both SPI1 RX and USART1 RX attempt to use DMA2_Stream2 Channel 3 */
+static void MX_DMA_Init(void) {
+  DMA_HandleTypeDef hdma_spi1_rx;
+  DMA_HandleTypeDef hdma_usart1_rx;
+
   hdma_spi1_rx.Instance = DMA2_Stream2;
   hdma_spi1_rx.Init.Channel = DMA_CHANNEL_3;
 
   hdma_usart1_rx.Instance = DMA2_Stream2;
   hdma_usart1_rx.Init.Channel = DMA_CHANNEL_3;
 }
-
-void MX_SPI1_Init(void)
-{
-  hspi1.Instance = SPI1;
-  hspi1.Init.Mode = SPI_MODE_MASTER;
-  hspi1.Init.Direction = SPI_DIRECTION_2LINES;
-  hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
-  hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
-  hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
-  hspi1.Init.NSS = SPI_NSS_SOFT;
-  HAL_SPI_Init(&hspi1);
-}"""
-
-        hw_res = parse_hardware_map(demo_csv, "hardware_map_conflict.csv")
-        fw_res = parse_firmware_file(demo_c, "firmware_conflict.c")
+"""
+        hw_assignments = parse_hardware_map(demo_hw_csv, "hardware_map_conflict.csv")
+        fw_assignments = parse_stm32_firmware(demo_fw_c, "firmware_conflict.c")
 
         project = Project(
-            id=demo_id,
-            name="STM32F446RE Hardware Mismatch Demo",
-            description="Official bring-up project featuring PA5/PB6/PB7 pin configuration mismatches, DMA2_Stream2 Channel 3 collision, and PA4 software SPI CS compatibility.",
+            id=pid,
+            name="STM32F446RE Bringup Demo",
+            description="Official FirmWhere 1-Click STM32 Validation Demo Project",
             mcuTarget="STM32F446RE",
-            boardRevision="Rev B (Demo)",
+            boardRevision="Rev B",
             createdAt=now,
             updatedAt=now,
             hardwareMapFileName="hardware_map_conflict.csv",
             firmwareFiles=["firmware_conflict.c"],
-            hardwareResources=hw_res,
-            firmwareResources=fw_res,
-            rawFirmwareFiles={"firmware_conflict.c": demo_c}
+            hardwareResources=hw_assignments,
+            firmwareResources=fw_assignments,
+            rawFirmwareFiles={"firmware_conflict.c": demo_fw_c}
         )
 
-        result = run_validation_engine(demo_id, hw_res, fw_res)
+        result = run_validation_engine(
+            pid, hw_assignments, fw_assignments, "STM32F446RE", raw_firmware_files={"firmware_conflict.c": demo_fw_c}
+        )
         project.lastAnalysisResult = result
 
-        self._projects[demo_id] = project
+        self._projects[pid] = project
         return project
+
+    def load_sample_esp32_demo_project(self) -> Project:
+        pid = "demo-esp32-wroom32"
+        now = datetime.now().isoformat()
+
+        demo_esp32_hw_csv = """component,interface,signal,pin
+MPU6050,I2C,SDA,GPIO21
+MPU6050,I2C,SCL,GPIO22
+OLED,I2C,SDA,GPIO21
+OLED,I2C,SCL,GPIO22
+SPI_FLASH,SPI,SCK,GPIO18
+SPI_FLASH,SPI,MISO,GPIO19
+SPI_FLASH,SPI,MOSI,GPIO23
+SPI_FLASH,SPI,CS,GPIO5
+STATUS_LED,GPIO,OUTPUT,GPIO2
+"""
+        demo_esp32_fw = """#include <Arduino.h>
+#include <Wire.h>
+#include <SPI.h>
+
+void setup() {
+  // Intentional Firmware Mismatch: Wire configured on GPIO18 instead of GPIO21!
+  Wire.begin(18, 22);
+  SPI.begin(18, 19, 23, 5);
+  pinMode(2, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(2, HIGH);
+  delay(1000);
+  digitalWrite(2, LOW);
+  delay(1000);
+}
+"""
+        hw_assignments = parse_hardware_map(demo_esp32_hw_csv, "esp32_hardware.csv")
+        fw_assignments = parse_esp32_firmware(demo_esp32_fw, "main.cpp")
+
+        project = Project(
+            id=pid,
+            name="ESP32-WROOM-32 Sensor Demo",
+            description="Official FirmWhere ESP32-WROOM-32 Arduino Validation Project",
+            mcuTarget="ESP32-WROOM-32",
+            boardRevision="Rev A",
+            createdAt=now,
+            updatedAt=now,
+            hardwareMapFileName="esp32_hardware.csv",
+            firmwareFiles=["main.cpp"],
+            hardwareResources=hw_assignments,
+            firmwareResources=fw_assignments,
+            rawFirmwareFiles={"main.cpp": demo_esp32_fw}
+        )
+
+        result = run_validation_engine(
+            pid, hw_assignments, fw_assignments, "ESP32-WROOM-32", raw_firmware_files={"main.cpp": demo_esp32_fw}
+        )
+        project.lastAnalysisResult = result
+
+        self._projects[pid] = project
+        return project
+
 
 project_service = ProjectService()

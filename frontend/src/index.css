@@ -36,8 +36,17 @@
 @utility border-border { border-color: #24292E; }
 @utility border-border-subtle { border-color: #1E2328; }
 
-@utility text-tech-blue { color: #3B82F6; }
+@utility text-tech-blue { 
+  color: #3B82F6; 
+  text-shadow: 0 0 8px rgba(59, 130, 246, 0.35);
+}
 @utility bg-tech-blue { background-color: #3B82F6; }
+
+.text-tech-blue,
+.glow-blue-text {
+  color: #3B82F6;
+  text-shadow: 0 0 8px rgba(59, 130, 246, 0.35);
+}
 
 @utility text-status-critical { color: #EF4444; }
 @utility bg-status-critical { background-color: #EF4444; }
@@ -225,6 +234,229 @@
 
 .animate-pulse-glow {
   animation: pulseGlow 6s ease-in-out infinite;
+}
+
+/* Futuristic Cyber Scanline Animation */
+@keyframes cyberScan {
+  0% {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+
+/* Orbit Ring Spin Animation */
+@keyframes orbitRingSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitRingSpinReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Hologram Glow Pulse */
+@keyframes hologramPulse {
+  0%, 100% {
+    opacity: 0.8;
+    filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.8)) drop-shadow(0 0 40px rgba(59, 130, 246, 0.4));
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 35px rgba(59, 130, 246, 1)) drop-shadow(0 0 70px rgba(59, 130, 246, 0.7));
+    transform: scale(1.03);
+  }
+}
+
+/* Cyber Loading Shimmer */
+@keyframes cyberBarShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-cyber-scan {
+  animation: cyberScan 2.2s ease-in-out infinite;
+}
+
+.animate-orbit-ring {
+  animation: orbitRingSpin 12s linear infinite;
+}
+
+.animate-orbit-ring-rev {
+  animation: orbitRingSpinReverse 8s linear infinite;
+}
+
+.animate-hologram-pulse {
+  animation: hologramPulse 2.8s ease-in-out infinite;
+}
+
+.animate-cyber-shimmer {
+  animation: cyberBarShimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* 3D Silicon Chip Package Tilt & Floating Glow Animation */
+@keyframes chipPackage3D {
+  0%, 100% {
+    transform: perspective(1000px) rotateX(14deg) rotateY(-14deg) translateY(0);
+    filter: drop-shadow(0 20px 40px rgba(59, 130, 246, 0.5));
+  }
+  50% {
+    transform: perspective(1000px) rotateX(6deg) rotateY(14deg) translateY(-10px);
+    filter: drop-shadow(0 35px 60px rgba(59, 130, 246, 0.8));
+  }
+}
+
+/* Oscilloscope Wave Pulse */
+@keyframes signalWaveDash {
+  0% {
+    stroke-dashoffset: 300;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Laser Target Corner Flash */
+@keyframes laserCornerBlink {
+  0%, 100% {
+    opacity: 0.5;
+    border-color: rgba(59, 130, 246, 0.5);
+  }
+  50% {
+    opacity: 1;
+    border-color: #3B82F6;
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.8);
+  }
+}
+
+.animate-chip-3d {
+  animation: chipPackage3D 5s ease-in-out infinite;
+}
+
+.animate-signal-wave {
+  stroke-dasharray: 150;
+  animation: signalWaveDash 1.6s linear infinite;
+}
+
+.animate-laser-corner {
+  animation: laserCornerBlink 1.4s ease-in-out infinite;
+}
+
+/* F.png Fly-in & Floating Levitation */
+@keyframes flyInF {
+  0% {
+    opacity: 0;
+    transform: translateX(-120px) scale(0.6) rotate(-20deg);
+    filter: blur(10px) drop-shadow(0 0 0px #3B82F6);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(10px) scale(1.1) rotate(5deg);
+    filter: blur(0px) drop-shadow(0 0 30px #3B82F6);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1) rotate(0deg);
+    filter: blur(0px) drop-shadow(0 0 20px rgba(59, 130, 246, 0.8));
+  }
+}
+
+/* W.png Fly-in & Floating Levitation */
+@keyframes flyInW {
+  0% {
+    opacity: 0;
+    transform: translateX(120px) scale(0.6) rotate(20deg);
+    filter: blur(10px) drop-shadow(0 0 0px #3B82F6);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(-10px) scale(1.1) rotate(-5deg);
+    filter: blur(0px) drop-shadow(0 0 30px #3B82F6);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1) rotate(0deg);
+    filter: blur(0px) drop-shadow(0 0 20px rgba(59, 130, 246, 0.8));
+  }
+}
+
+/* Out-of-Phase Floating Levitation for F and W */
+@keyframes floatF {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 25px rgba(59, 130, 246, 0.8));
+  }
+  50% {
+    transform: translateY(-12px) rotate(-3deg) scale(1.05);
+    filter: drop-shadow(0 0 45px rgba(59, 130, 246, 1));
+  }
+}
+
+@keyframes floatW {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 25px rgba(59, 130, 246, 0.8));
+  }
+  50% {
+    transform: translateY(12px) rotate(3deg) scale(1.05);
+    filter: drop-shadow(0 0 45px rgba(59, 130, 246, 1));
+  }
+}
+
+/* Fusion Energy Line Pulse Connecting F and W */
+@keyframes energyLinePulse {
+  0%, 100% {
+    opacity: 0.3;
+    stroke-dashoffset: 100;
+  }
+  50% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-fw-fly-f {
+  animation: flyInF 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fw-fly-w {
+  animation: flyInW 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fw-float-f {
+  animation: floatF 3.5s ease-in-out infinite;
+}
+
+.animate-fw-float-w {
+  animation: floatW 3.5s ease-in-out infinite 0.4s;
+}
+
+.animate-energy-line {
+  stroke-dasharray: 100;
+  animation: energyLinePulse 1.5s ease-in-out infinite;
 }
 
 /* Premium Hover & Interactive Animations */

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Sparkles, AlertCircle, CheckCircle2, RefreshCw, ShieldCheck, ChevronDown, ChevronUp, FileText, Code2 } from 'lucide-react';
 import { Finding, AIExplanationResponse } from '../../types';
 import { ApiService } from '../../services/api';
+import { ModalPortal } from '../ui/ModalPortal';
 
 interface AIExplanationModalProps {
   finding: Finding | null;
@@ -41,7 +42,8 @@ export const AIExplanationModal: React.FC<AIExplanationModalProps> = ({
   const fwMode = fwModeMatch ? fwModeMatch[0] : null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <ModalPortal onClose={onClose}>
+      <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-bg-surface border border-border rounded-lg max-w-2xl w-full flex flex-col shadow-2xl overflow-hidden font-sans">
 
         {/* Modal Header — unchanged */}
@@ -273,5 +275,6 @@ export const AIExplanationModal: React.FC<AIExplanationModalProps> = ({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 };

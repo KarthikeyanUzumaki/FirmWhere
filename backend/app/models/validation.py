@@ -43,6 +43,14 @@ class PinStatusInfo(BaseModel):
     status: Literal["ok", "conflict", "warning", "unassigned", "system"] = "unassigned"
     activeFindingId: Optional[str] = None
 
+class ArchitectureCheck(BaseModel):
+    selectedMCU: str
+    selectedArchitecture: str                     # "stm32" | "esp32"
+    detectedHardwareArchitecture: str             # "stm32" | "esp32" | "unknown"
+    detectedFirmwareArchitecture: str             # "stm32" | "esp32" | "unknown"
+    compatible: bool                              # True | False
+    reason: str
+
 class AnalysisResult(BaseModel):
     projectId: str
     timestamp: str
@@ -50,3 +58,5 @@ class AnalysisResult(BaseModel):
     summary: AnalysisSummary
     findings: List[Finding]
     pinStatusMap: Dict[str, PinStatusInfo]
+    status: Literal["valid", "architecture_mismatch", "unknown_architecture"] = "valid"
+    architectureCheck: Optional[ArchitectureCheck] = None

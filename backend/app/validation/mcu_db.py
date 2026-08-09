@@ -1,4 +1,4 @@
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 from app.models.mcu import MCUSpecification, MCUPinDefinition
 
 def build_stm32f446re_db() -> MCUSpecification:
@@ -7,9 +7,8 @@ def build_stm32f446re_db() -> MCUSpecification:
     Package: LQFP64 (64 physical pins)
     GPIO Pins: 50 (PA0-15, PB0-15, PC0-15, PD2, PH0, PH1)
     Dedicated/Power/System: 14 pins
+    Routing Model: alternate_function
     """
-    
-    # 64 Physical LQFP64 Pins Map
     raw_pins = [
         (1, "VBAT", False, "power", {}),
         (2, "PC13", True, "gpio", {"AF00": "RTC_TAMP1", "AF01": "TIM1_CH1N", "AF02": "EVENTOUT"}),
@@ -84,7 +83,7 @@ def build_stm32f446re_db() -> MCUSpecification:
             gpio_count += 1
         pin_defs.append(MCUPinDefinition(
             pinNumber=num,
-            pinName=name.split('-')[0], # Base pin name e.g. "PB6", "PA5", "NRST"
+            pinName=name.split('-')[0],
             isGpioCapable=is_gpio,
             pinType=ptype,
             alternateFunctions=afs
@@ -95,13 +94,137 @@ def build_stm32f446re_db() -> MCUSpecification:
         name="STM32F446RE",
         family="STM32F4",
         package="LQFP64",
+        routingModel="alternate_function",
         totalPhysicalPins=64,
-        gpioPinCount=gpio_count, # 50
+        gpioPinCount=gpio_count,
         core="ARM Cortex-M4 @ 180MHz",
         flashKb=512,
         sramKb=128,
         pins=pin_defs
     )
 
-# Singleton MCU spec cache
+
+def build_esp32_wroom32_db() -> MCUSpecification:
+    """
+    Constructs official Espressif ESP32-WROOM-32 module pinout database.
+    Module Pins: 38 physical pins
+    GPIO Pins: 34 (GPIO0-GPIO39 except flash/system)
+    Routing Model: gpio_matrix (Flexible GPIO Matrix peripheral signal routing)
+    Restrictions:
+      - GPIO6-GPIO11: Flash Reserved (internal SPI flash)
+      - GPIO34-GPIO39: Input-only (no output driver)
+      - GPIO0, GPIO2, GPIO5, GPIO12, GPIO15: Boot Strapping Pins
+    """
+    # (pinNumber, pinName, isGpioCapable, pinType, gpioNum, inputOnly, flashReserved, bootStrapping, adc, touch, uart, spi, i2c)
+    raw_esp32_pins = [
+        (1, "GND", False, "ground", None, False, False, False, False, False, False, False, False),
+        (2, "3V3", False, "power", None, False, False, False, False, False, False, False, False),
+        (3, "EN", False, "reset", None, False, False, False, False, False, False, False, False),
+        (4, "SENSOR_VP", True, "gpio", 36, True, False, False, True, False, False, False, False), # GPIO36 (Input Only)
+        (5, "SENSOR_VN", True, "gpio", 39, True, False, False, True, False, False, False, False), # GPIO39 (Input Only)
+        (6, "GPIO34", True, "gpio", 34, True, False, False, True, False, False, False, False),   # GPIO34 (Input Only)
+        (7, "GPIO35", True, "gpio", 35, True, False, False, True, False, False, False, False),   # GPIO35 (Input Only)
+        (8, "GPIO32", True, "gpio", 32, False, False, False, True, True, False, False, False),
+        (9, "GPIO33", True, "gpio", 33, False, False, False, True, True, False, False, False),
+        (10, "GPIO25", True, "gpio", 25, False, False, False, True, False, False, False, False),  # DAC1
+        (11, "GPIO26", True, "gpio", 26, False, False, False, True, False, False, False, False),  # DAC2
+        (12, "GPIO27", True, "gpio", 27, False, False, False, True, True, False, False, False),
+        (13, "GPIO14", True, "gpio", 14, False, False, False, True, True, False, True, False),   # HSPI CLK
+        (14, "GPIO12", True, "gpio", 12, False, False, True, True, True, False, True, False),    # MTDI Boot
+        (15, "GND", False, "ground", None, False, False, False, False, False, False, False, False),
+        (16, "GPIO13", True, "gpio", 13, False, False, False, True, True, False, True, False),   # MTCK
+        (17, "GPIO9", True, "gpio", 9, False, True, False, False, False, False, True, False),    # Flash Reserved
+        (18, "GPIO10", True, "gpio", 10, False, True, False, False, False, False, True, False),  # Flash Reserved
+        (19, "GPIO11", True, "gpio", 11, False, True, False, False, False, False, True, False),  # Flash Reserved
+        (20, "GPIO6", True, "gpio", 6, False, True, False, False, False, False, True, False),    # Flash Reserved
+        (21, "GPIO7", True, "gpio", 7, False, True, False, False, False, False, True, False),    # Flash Reserved
+        (22, "GPIO8", True, "gpio", 8, False, True, False, False, False, False, True, False),    # Flash Reserved
+        (23, "GPIO15", True, "gpio", 15, False, False, True, True, True, False, True, False),    # MTDO Boot
+        (24, "GPIO2", True, "gpio", 2, False, False, True, True, True, False, False, False),     # Boot
+        (25, "GPIO0", True, "gpio", 0, False, False, True, True, True, False, False, False),     # Boot (Flashing)
+        (26, "GPIO4", True, "gpio", 4, False, False, False, True, True, False, False, False),
+        (27, "GPIO16", True, "gpio", 16, False, False, False, False, False, True, False, False),  # UART2 RX
+        (28, "GPIO17", True, "gpio", 17, False, False, False, False, False, True, False, False),  # UART2 TX
+        (29, "GPIO5", True, "gpio", 5, False, False, True, False, False, False, True, False),     # VSPI CS Boot
+        (30, "GPIO18", True, "gpio", 18, False, False, False, False, False, False, True, False),  # VSPI SCK
+        (31, "GPIO19", True, "gpio", 19, False, False, False, False, False, False, True, False),  # VSPI MISO
+        (32, "GND", False, "ground", None, False, False, False, False, False, False, False, False),
+        (33, "GPIO21", True, "gpio", 21, False, False, False, False, False, False, False, True),  # I2C SDA
+        (34, "GPIO3", True, "gpio", 3, False, False, False, False, False, True, False, False),   # RXD0
+        (35, "GPIO1", True, "gpio", 1, False, False, False, False, False, True, False, False),   # TXD0
+        (36, "GPIO22", True, "gpio", 22, False, False, False, False, False, False, False, True),  # I2C SCL
+        (37, "GPIO23", True, "gpio", 23, False, False, False, False, False, False, True, False),  # VSPI MOSI
+        (38, "GND", False, "ground", None, False, False, False, False, False, False, False, False)
+    ]
+
+    pin_defs: List[MCUPinDefinition] = []
+    gpio_count = 0
+
+    for num, name, is_gpio, ptype, gnum, in_only, fl_res, boot_strap, adc, touch, uart, spi, i2c in raw_esp32_pins:
+        if is_gpio:
+            gpio_count += 1
+        
+        # Build peripheral matrix capabilities dictionary
+        matrix_capabilities: Dict[str, str] = {}
+        if is_gpio and not fl_res:
+            matrix_capabilities["GPIO"] = "GPIO_MATRIX"
+            if i2c:
+                matrix_capabilities["I2C"] = "I2C_SDA_SCL"
+            if spi:
+                matrix_capabilities["SPI"] = "SPI_MATRIX"
+            if uart:
+                matrix_capabilities["UART"] = "UART_MATRIX"
+
+        pin_defs.append(MCUPinDefinition(
+            pinNumber=num,
+            pinName=name,
+            isGpioCapable=is_gpio,
+            pinType=ptype,
+            gpioNumber=gnum,
+            inputOnly=in_only,
+            flashReserved=fl_res,
+            bootStrapping=boot_strap,
+            adcCapable=adc,
+            touchCapable=touch,
+            uartCapable=uart,
+            spiCapable=spi,
+            i2cCapable=i2c,
+            alternateFunctions=matrix_capabilities
+        ))
+
+    return MCUSpecification(
+        mcuId="ESP32-WROOM-32",
+        name="ESP32-WROOM-32",
+        family="ESP32",
+        package="ESP32-WROOM-32 Module",
+        routingModel="gpio_matrix",
+        totalPhysicalPins=38,
+        gpioPinCount=gpio_count, # 34
+        core="Dual-core Xtensa LX6 @ 240MHz",
+        flashKb=4096,
+        sramKb=520,
+        pins=pin_defs
+    )
+
+
+# Singleton MCU database cache
 STM32F446RE_SPEC = build_stm32f446re_db()
+ESP32_WROOM32_SPEC = build_esp32_wroom32_db()
+
+MCU_DATABASE: Dict[str, MCUSpecification] = {
+    "STM32F446RE": STM32F446RE_SPEC,
+    "ESP32-WROOM-32": ESP32_WROOM32_SPEC,
+    "ESP32": ESP32_WROOM32_SPEC
+}
+
+def get_mcu_db(mcu_id: str) -> MCUSpecification:
+    """
+    Look up MCU specification by MCU ID.
+    Defaults to STM32F446RE if mcu_id is unknown or empty.
+    """
+    if not mcu_id:
+        return STM32F446RE_SPEC
+    clean_id = mcu_id.upper().strip()
+    if "ESP32" in clean_id:
+        return ESP32_WROOM32_SPEC
+    return MCU_DATABASE.get(clean_id, STM32F446RE_SPEC)

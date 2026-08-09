@@ -89,7 +89,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <img 
                   src="/F.png" 
                   alt="F" 
-                  className="h-14 sm:h-16 lg:h-20 w-auto object-contain" 
+                  className="h-15 sm:h-15 lg:h-15 w-auto object-contain" 
                 />
                 <span className="text-tech-blue">IRM</span>
               </div>
@@ -97,7 +97,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <img 
                   src="/W.png" 
                   alt="W" 
-                  className="h-14 sm:h-16 lg:h-20 w-auto object-contain" 
+                  className="h-18 sm:h-18 lg:h-18 w-auto object-contain" 
                 />
                 <span className="text-tech-blue">HERE</span>
               </div>

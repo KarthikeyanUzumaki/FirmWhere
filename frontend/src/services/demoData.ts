@@ -228,3 +228,103 @@ export const SAMPLE_ANALYSIS_RESULT: AnalysisResult = {
     PA4: { pin: "PA4", name: "PA4", isGpioCapable: true, pinType: "gpio", hardwareSignal: "Flash memory — Chip select", firmwareSignal: "General-purpose output (Software CS)", status: "ok" }
   }
 };
+
+export const DEMO_ESP32_FIRMWARE = `#include <Arduino.h>
+#include <Wire.h>
+#include <SPI.h>
+
+void setup() {
+  // Intentional Firmware Mismatch: Wire configured on GPIO18 instead of GPIO21!
+  Wire.begin(18, 22);
+  SPI.begin(18, 19, 23, 5);
+  pinMode(2, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(2, HIGH);
+  delay(1000);
+  digitalWrite(2, LOW);
+  delay(1000);
+}
+`;
+
+export const SAMPLE_ESP32_ANALYSIS_RESULT: AnalysisResult = {
+  projectId: "demo-esp32-wroom32",
+  timestamp: "2026-08-09T12:00:00Z",
+  healthScore: 75,
+  summary: {
+    criticalCount: 1,
+    warningCount: 0,
+    passedCount: 3,
+    totalChecks: 4
+  },
+  findings: [
+    {
+      id: "find-esp32-mismatch-gpio21",
+      severity: "critical",
+      confidence: "confirmed",
+      category: "pin_mismatch",
+      title: "Hardware and firmware don't match",
+      resource: "GPIO21",
+      hardwareAssignment: "MPU6050 / OLED — I2C SDA",
+      firmwareAssignment: "SPI SCK Line (Wire.begin(18, 22))",
+      reason: "Hardware expects MPU6050 / OLED I2C SDA on GPIO21, but firmware configures I2C SDA on GPIO18.",
+      recommendation: "Update main.cpp on line 7 from Wire.begin(18, 22) to Wire.begin(21, 22).",
+      evidence: [
+        { type: "hardware", source: "esp32_hardware.csv:2", line: 2, content: "MPU6050,I2C,SDA,GPIO21" },
+        { type: "firmware", source: "main.cpp:7", line: 7, content: "Wire.begin(18, 22);" }
+      ],
+      codeSnippet: {
+        file: "main.cpp",
+        lineStart: 6,
+        lineEnd: 8,
+        currentCode: "Wire.begin(18, 22);",
+        suggestedFix: "Wire.begin(21, 22);"
+      },
+      status: "open"
+    }
+  ],
+  pinStatusMap: {
+    GPIO21: { pin: "GPIO21", name: "GPIO21", isGpioCapable: true, pinType: "gpio", hardwareSignal: "MPU6050 / OLED — I2C SDA", firmwareSignal: "Wire.begin(18, 22) Mismatch", status: "conflict", activeFindingId: "find-esp32-mismatch-gpio21" },
+    GPIO22: { pin: "GPIO22", name: "GPIO22", isGpioCapable: true, pinType: "gpio", hardwareSignal: "MPU6050 / OLED — I2C SCL", firmwareSignal: "Wire.begin(18, 22) SCL", status: "ok" },
+    GPIO18: { pin: "GPIO18", name: "GPIO18", isGpioCapable: true, pinType: "gpio", hardwareSignal: "SPI Flash — SCLK", firmwareSignal: "SPI.begin(18, 19, 23, 5)", status: "ok" },
+    GPIO2:  { pin: "GPIO2",  name: "GPIO2",  isGpioCapable: true, pinType: "gpio", hardwareSignal: "STATUS_LED — OUTPUT", firmwareSignal: "pinMode(2, OUTPUT)", status: "ok" }
+  }
+};
+
+export const SAMPLE_ESP32_DEMO_PROJECT: Project = {
+  id: "demo-esp32-wroom32",
+  name: "ESP32-WROOM-32 Sensor Demo",
+  description: "Official FirmWhere ESP32-WROOM-32 Arduino Validation Project",
+  mcuTarget: "ESP32-WROOM-32",
+  boardRevision: "Rev A",
+  createdAt: "2026-08-09T12:00:00Z",
+  updatedAt: "2026-08-09T12:00:00Z",
+  hardwareMapFileName: "esp32_hardware.csv",
+  firmwareFiles: ["main.cpp"],
+  hardwareResources: [
+    { component: "MPU6050", interface: "I2C", signal: "SDA", pin: "GPIO21", userLabel: "I2C Data Line", line_number: 2, source_file: "esp32_hardware.csv" },
+    { component: "MPU6050", interface: "I2C", signal: "SCL", pin: "GPIO22", userLabel: "I2C Clock Line", line_number: 3, source_file: "esp32_hardware.csv" },
+    { component: "OLED", interface: "I2C", signal: "SDA", pin: "GPIO21", userLabel: "I2C Data Line", line_number: 4, source_file: "esp32_hardware.csv" },
+    { component: "OLED", interface: "I2C", signal: "SCL", pin: "GPIO22", userLabel: "I2C Clock Line", line_number: 5, source_file: "esp32_hardware.csv" },
+    { component: "SPI_FLASH", interface: "SPI", signal: "SCK", pin: "GPIO18", userLabel: "SPI Clock", line_number: 6, source_file: "esp32_hardware.csv" },
+    { component: "SPI_FLASH", interface: "SPI", signal: "MISO", pin: "GPIO19", userLabel: "SPI MISO Data", line_number: 7, source_file: "esp32_hardware.csv" },
+    { component: "SPI_FLASH", interface: "SPI", signal: "MOSI", pin: "GPIO23", userLabel: "SPI MOSI Data", line_number: 8, source_file: "esp32_hardware.csv" },
+    { component: "SPI_FLASH", interface: "SPI", signal: "CS", pin: "GPIO5", userLabel: "SPI Chip Select", line_number: 9, source_file: "esp32_hardware.csv" },
+    { component: "STATUS_LED", interface: "GPIO", signal: "OUTPUT", pin: "GPIO2", userLabel: "Status LED Indicator", line_number: 10, source_file: "esp32_hardware.csv" }
+  ],
+  firmwareResources: [
+    { pin: "GPIO18", function: "I2C SDA", userLabel: "I2C Data Line", mode: "I2C_SDA", peripheral: "I2C", source_file: "main.cpp", line_number: 7, raw_code: "Wire.begin(18, 22);" },
+    { pin: "GPIO22", function: "I2C SCL", userLabel: "I2C Clock Line", mode: "I2C_SCL", peripheral: "I2C", source_file: "main.cpp", line_number: 7, raw_code: "Wire.begin(18, 22);" },
+    { pin: "GPIO18", function: "SPI SCK", userLabel: "SPI Clock", mode: "SPI_SCK", peripheral: "SPI", source_file: "main.cpp", line_number: 8, raw_code: "SPI.begin(18, 19, 23, 5);" },
+    { pin: "GPIO19", function: "SPI MISO", userLabel: "SPI MISO Data", mode: "SPI_MISO", peripheral: "SPI", source_file: "main.cpp", line_number: 8, raw_code: "SPI.begin(18, 19, 23, 5);" },
+    { pin: "GPIO23", function: "SPI MOSI", userLabel: "SPI MOSI Data", mode: "SPI_MOSI", peripheral: "SPI", source_file: "main.cpp", line_number: 8, raw_code: "SPI.begin(18, 19, 23, 5);" },
+    { pin: "GPIO5", function: "SPI CS", userLabel: "SPI Chip Select", mode: "SPI_CS", peripheral: "SPI", source_file: "main.cpp", line_number: 8, raw_code: "SPI.begin(18, 19, 23, 5);" },
+    { pin: "GPIO2", function: "GPIO_OUTPUT", userLabel: "Digital OUTPUT", mode: "GPIO_OUTPUT", peripheral: "GPIO", source_file: "main.cpp", line_number: 9, raw_code: "pinMode(2, OUTPUT);" }
+  ],
+  rawFirmwareFiles: {
+    "main.cpp": DEMO_ESP32_FIRMWARE
+  },
+  lastAnalysisResult: SAMPLE_ESP32_ANALYSIS_RESULT
+};
+

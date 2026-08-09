@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { 
   Search, ShieldAlert, CheckCircle2, Info, ArrowRight, 
-  FileText, Code2, Cpu, Filter, Layers, ExternalLink, X
+  FileText, Code2, Cpu, Filter, Layers, ExternalLink, X, AlertTriangle
 } from 'lucide-react';
 import { Project, AnalysisResult, HardwareAssignment, FirmwareAssignment, Finding } from '../../types';
+import { ModalPortal } from '../../components/ui/ModalPortal';
 
 interface PinMappingTableProps {
   project: Project | null;
@@ -11,6 +12,8 @@ interface PinMappingTableProps {
   onOpenFinding?: (finding: Finding) => void;
   onOpenInEditor?: (filename: string, line: number) => void;
   onOpenMCU?: (pinName: string) => void;
+  onChangeMCU?: () => void;
+  onUploadRedirect?: () => void;
 }
 
 export const PinMappingTable: React.FC<PinMappingTableProps> = ({
@@ -18,11 +21,18 @@ export const PinMappingTable: React.FC<PinMappingTableProps> = ({
   analysisResult,
   onOpenFinding,
   onOpenInEditor,
-  onOpenMCU
+  onOpenMCU,
+  onChangeMCU,
+  onUploadRedirect
 }) => {
   const [selectedTab, setSelectedTab] = useState<'all' | 'critical' | 'passed'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedRowPin, setSelectedRowPin] = useState<string | null>(null);
+
+  const isArchitectureMismatch = analysisResult?.status === 'architecture_mismatch' || 
+    (analysisResult?.architectureCheck && !analysisResult.architectureCheck.compatible);
+
+
 
   const hwAssignments = project?.hardwareResources || [];
   const fwAssignments = project?.firmwareResources || [];
@@ -299,7 +309,8 @@ export const PinMappingTable: React.FC<PinMappingTableProps> = ({
 
       {/* Selected Row Detail Panel Drawer */}
       {selectedItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <ModalPortal onClose={() => setSelectedRowPin(null)}>
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-bg-surface border border-border rounded-lg max-w-lg w-full p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center space-x-2.5">
@@ -381,6 +392,7 @@ export const PinMappingTable: React.FC<PinMappingTableProps> = ({
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
     </div>
