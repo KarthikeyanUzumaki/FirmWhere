@@ -459,6 +459,59 @@
   animation: energyLinePulse 1.5s ease-in-out infinite;
 }
 
+/* Simple & Attractive 3D Flip Card Entry */
+@keyframes cardFlipF {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateY(-90deg) scale(0.7);
+  }
+  70% {
+    transform: perspective(600px) rotateY(10deg) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes cardFlipW {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateY(90deg) scale(0.7);
+  }
+  70% {
+    transform: perspective(600px) rotateY(-10deg) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) rotateY(0deg) scale(1);
+  }
+}
+
+/* Expanding Shockwave Ring */
+@keyframes shockwaveExpand {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.animate-card-flip-f {
+  animation: cardFlipF 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-card-flip-w {
+  animation: cardFlipW 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+}
+
+.animate-shockwave {
+  animation: shockwaveExpand 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
 /* Premium Hover & Interactive Animations */
 .hover-glow-card {
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
