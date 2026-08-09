@@ -1,17 +1,9 @@
 export type FindingSeverity = 'critical' | 'warning' | 'info' | 'passed';
 export type FindingConfidence = 'confirmed' | 'probable' | 'informational';
-export type FindingCategory = 
-  | 'pin_conflict'
-  | 'peripheral_mismatch'
-  | 'dma_conflict'
-  | 'gpio_config_mismatch'
-  | 'clock_violation'
-  | 'hardware_missing'
-  | 'firmware_missing';
 
 export interface EvidenceItem {
   type: 'hardware' | 'firmware';
-  source: string; // e.g. "hardware.csv:6" or "gpio.c:42"
+  source: string; // e.g. "hardware_map_conflict.csv:2" or "firmware_conflict.c:21"
   line: number;
   content: string;
 }
@@ -28,13 +20,13 @@ export interface Finding {
   id: string;
   severity: FindingSeverity;
   confidence: FindingConfidence;
-  category: FindingCategory;
-  title: string;
-  resource: string;
-  hardwareAssignment: string;
-  firmwareAssignment: string;
-  reason: string;
-  recommendation: string;
+  category: string;
+  title: string;                 // e.g. "Hardware and firmware don't match" or "Two features are using the same resource"
+  resource: string;              // e.g. "PA5", "PB6", "PB7", "DMA2_Stream2 / Channel 3"
+  hardwareAssignment: string;    // e.g. "Flash memory — Clock signal"
+  firmwareAssignment: string;    // e.g. "General-purpose output"
+  reason: string;                // Plain language explanation
+  recommendation: string;        // Plain language suggestions
   evidence: EvidenceItem[];
   codeSnippet?: CodeSnippet;
   status: 'open' | 'resolved' | 'ignored';
@@ -44,18 +36,17 @@ export interface PinStatusInfo {
   pin: string;
   name: string;
   isGpioCapable: boolean;
-  pinType: 'gpio' | 'power' | 'ground' | 'system' | 'reset' | 'clock';
-  activeSignal?: string;
-  peripheral?: string;
-  alternateFunction?: string;
+  pinType: string;
+  hardwareSignal?: string;
+  firmwareSignal?: string;
   status: 'ok' | 'conflict' | 'warning' | 'unassigned' | 'system';
   activeFindingId?: string;
 }
 
 export interface AnalysisSummary {
-  criticalCount: number;
-  warningCount: number;
-  passedCount: number;
+  criticalCount: number;         // Problems
+  warningCount: number;          // Things to check
+  passedCount: number;           // Checks passed
   totalChecks: number;
 }
 
@@ -68,23 +59,25 @@ export interface AnalysisResult {
   pinStatusMap: Record<string, PinStatusInfo>;
 }
 
-export interface HardwareResource {
+export interface HardwareAssignment {
+  pin: string;
   component: string;
   interface: string;
   signal: string;
-  pin: string;
-  line_number?: number;
-  source_file?: string;
+  userLabel: string;
+  line_number: number;
+  source_file: string;
 }
 
-export interface FirmwareResource {
-  resource: string;
+export interface FirmwareAssignment {
+  pin: string;
   function: string;
-  peripheral?: string;
-  alternate_function?: string;
+  userLabel: string;
   mode?: string;
-  pull?: string;
-  speed?: string;
+  alternate_function?: string;
+  nss_mode?: string;
+  dma_channel?: string;
+  peripheral?: string;
   source_file: string;
   line_number: number;
   raw_code?: string;
@@ -100,8 +93,8 @@ export interface Project {
   updatedAt: string;
   hardwareMapFileName?: string;
   firmwareFiles: string[];
-  hardwareResources: HardwareResource[];
-  firmwareResources: FirmwareResource[];
+  hardwareResources: HardwareAssignment[];
+  firmwareResources: FirmwareAssignment[];
   lastAnalysisResult?: AnalysisResult;
 }
 
@@ -133,8 +126,12 @@ export interface AIExplanationResponse {
   category: string;
   severity: string;
   confidence: string;
-  technicalExplanation: string;
-  hardwareImpact: string;
-  remediationSteps: string[];
+  /** Plain-language: what was detected */
+  whatWeFound: string;
+  /** Plain-language: why it matters */
+  whyItMatters: string;
+  /** Ordered list of remediation steps */
+  whatYouCanDo: string[];
+  /** Architecture disclaimer */
   disclaimer: string;
 }

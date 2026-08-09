@@ -1,18 +1,9 @@
 from typing import Optional, List, Dict, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from app.models.resources import EvidenceItem
 
 FindingSeverity = Literal["critical", "warning", "info", "passed"]
 FindingConfidence = Literal["confirmed", "probable", "informational"]
-FindingCategory = Literal[
-    "pin_conflict",
-    "peripheral_mismatch",
-    "dma_conflict",
-    "gpio_config_mismatch",
-    "clock_violation",
-    "hardware_missing",
-    "firmware_missing"
-]
 
 class CodeSnippet(BaseModel):
     file: str
@@ -25,31 +16,30 @@ class Finding(BaseModel):
     id: str
     severity: FindingSeverity
     confidence: FindingConfidence
-    category: FindingCategory
-    title: str
-    resource: str                  # e.g. "PA5", "I2C1", "DMA1_Stream5"
-    hardwareAssignment: str        # e.g. "STATUS_LED (GPIO Output)"
-    firmwareAssignment: str        # e.g. "SPI1_NSS (AF05)"
-    reason: str                    # Root cause explanation
-    recommendation: str            # Deterministic resolution
+    category: str                  # e.g. "pin_mismatch", "dma_collision", "bus_sharing"
+    title: str                     # Plain language e.g. "Hardware and firmware don't match"
+    resource: str                  # e.g. "PA5", "PB6", "PB7", "DMA2_Stream2 / Channel 3"
+    hardwareAssignment: str        # e.g. "Flash memory — Clock signal"
+    firmwareAssignment: str        # e.g. "General-purpose output"
+    reason: str                    # Human explanation e.g. "The hardware expects this pin to be used for the flash memory clock..."
+    recommendation: str            # Plain language suggestion e.g. "Update firmware configuration in firmware_conflict.c line 21 to use SPI alternate function."
     evidence: List[EvidenceItem]
     codeSnippet: Optional[CodeSnippet] = None
     status: Literal["open", "resolved", "ignored"] = "open"
 
 class AnalysisSummary(BaseModel):
-    criticalCount: int = 0
-    warningCount: int = 0
-    passedCount: int = 0
+    criticalCount: int = 0         # Problems
+    warningCount: int = 0          # Things to check
+    passedCount: int = 0           # Checks passed
     totalChecks: int = 0
 
 class PinStatusInfo(BaseModel):
     pin: str
     name: str
     isGpioCapable: bool
-    pinType: Literal["gpio", "power", "ground", "system", "reset", "clock"]
-    activeSignal: Optional[str] = None
-    peripheral: Optional[str] = None
-    alternateFunction: Optional[str] = None
+    pinType: str
+    hardwareSignal: Optional[str] = None
+    firmwareSignal: Optional[str] = None
     status: Literal["ok", "conflict", "warning", "unassigned", "system"] = "unassigned"
     activeFindingId: Optional[str] = None
 

@@ -2,55 +2,61 @@ import csv
 import json
 import io
 from typing import List
-from app.models.resources import HardwareResource
+from app.models.resources import HardwareAssignment
 
-def parse_hardware_map(content: str, filename: str = "hardware.csv") -> List[HardwareResource]:
+def parse_hardware_map(content: str, filename: str = "hardware_map_conflict.csv") -> List[HardwareAssignment]:
     """
-    Parses hardware CSV or JSON content into normalized HardwareResource objects.
-    
-    Expected CSV columns:
-    component,interface,signal,pin
-    
-    Example CSV:
-    MPU6050,I2C1,SDA,PB7
-    MPU6050,I2C1,SCL,PB6
-    OLED,I2C1,SDA,PB7
-    OLED,I2C1,SCL,PB6
-    STATUS_LED,GPIO,OUTPUT,PA5
-    USER_BUTTON,GPIO,INPUT,PC13
+    Parses hardware CSV or JSON content into normalized HardwareAssignment entities.
+    Expected CSV columns: component,interface,signal,pin,[mode]
     """
-    resources: List[HardwareResource] = []
+    assignments: List[HardwareAssignment] = []
     
     content = content.strip()
     if not content:
-        return resources
+        return assignments
 
     if filename.endswith(".json") or content.startswith("{") or content.startswith("["):
         try:
             data = json.loads(content)
             items = data if isinstance(data, list) else data.get("resources", [])
             for idx, item in enumerate(items, 1):
-                resources.append(HardwareResource(
-                    component=str(item.get("component", "UNKNOWN")),
-                    interface=str(item.get("interface", "GPIO")),
-                    signal=str(item.get("signal", "SIGNAL")),
-                    pin=str(item.get("pin", "")).upper().strip(),
-                    line_number=idx,
-                    source_file=filename
-                ))
-            return resources
+                comp = str(item.get("component", "UNKNOWN"))
+                iface = str(item.get("interface", "GPIO"))
+                sig = str(item.get("signal", "SIGNAL"))
+                pin = str(item.get("pin", "")).upper().strip()
+
+                user_label = f"{comp} — {iface} {sig}"
+                if "FLASH" in comp.upper() and "SCK" in sig.upper():
+                    user_label = "Flash memory — Clock signal"
+                elif "FLASH" in comp.upper() and "NSS" in sig.upper():
+                    user_label = "Flash memory — Chip select"
+                elif "SDA" in sig.upper():
+                    user_label = f"{comp} — I2C Data line"
+                elif "SCL" in sig.upper():
+                    user_label = f"{comp} — I2C Clock line"
+
+                if pin:
+                    assignments.append(HardwareAssignment(
+                        pin=pin,
+                        component=comp,
+                        interface=iface,
+                        signal=sig,
+                        userLabel=user_label,
+                        line_number=idx,
+                        source_file=filename
+                    ))
+            return assignments
         except Exception:
-            pass # Fallback to CSV parsing
+            pass
 
     # CSV Parser
     reader = csv.reader(io.StringIO(content))
     lines = list(reader)
     if not lines:
-        return resources
+        return assignments
 
     header = [h.strip().lower() for h in lines[0]]
     
-    # Map header indices
     comp_idx = header.index("component") if "component" in header else 0
     iface_idx = header.index("interface") if "interface" in header else 1
     sig_idx = header.index("signal") if "signal" in header else 2
@@ -68,16 +74,27 @@ def parse_hardware_map(content: str, filename: str = "hardware.csv") -> List[Har
             sig = row[sig_idx].strip() if len(row) > sig_idx else "OUTPUT"
             pin = row[pin_idx].strip().upper() if len(row) > pin_idx else ""
 
+            user_label = f"{comp} — {sig}"
+            if "FLASH" in comp.upper() and "SCK" in sig.upper():
+                user_label = "Flash memory — Clock signal"
+            elif "FLASH" in comp.upper() and "NSS" in sig.upper():
+                user_label = "Flash memory — Chip select"
+            elif "SDA" in sig.upper():
+                user_label = f"{comp} — I2C Data line"
+            elif "SCL" in sig.upper():
+                user_label = f"{comp} — I2C Clock line"
+
             if pin:
-                resources.append(HardwareResource(
+                assignments.append(HardwareAssignment(
+                    pin=pin,
                     component=comp,
                     interface=iface,
                     signal=sig,
-                    pin=pin,
+                    userLabel=user_label,
                     line_number=line_num,
                     source_file=filename
                 ))
         except Exception:
             continue
 
-    return resources
+    return assignments

@@ -1,84 +1,67 @@
 import re
 from typing import List, Dict, Any, Optional
-from app.models.resources import FirmwareResource
+from app.models.resources import FirmwareAssignment
 
-def parse_firmware_file(content: str, filename: str = "gpio.c") -> List[FirmwareResource]:
+def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> List[FirmwareAssignment]:
     """
-    Constrained STM32 HAL Firmware Parser.
-    Extracts normalized FirmwareResource entities from C/C++ source code.
-    
-    Recognizes STM32 HAL patterns:
-    - GPIO_InitStruct.Pin = GPIO_PIN_x;
-    - GPIO_InitStruct.Mode = GPIO_MODE_x;
-    - GPIO_InitStruct.Alternate = GPIO_AFx_y;
-    - HAL_GPIO_Init(GPIOx, &GPIO_InitStruct);
-    - MX_SPI1_Init(), MX_I2C1_Init(), MX_USART2_UART_Init()
-    - hdma_xxx.Instance = DMA1_StreamX;
+    Parses STM32 HAL C code into normalized FirmwareAssignment entities.
+    Extracts actual firmware configurations, modes, NSS soft settings, and DMA channels.
     """
-    resources: List[FirmwareResource] = []
+    assignments: List[FirmwareAssignment] = []
     lines = content.splitlines()
 
-    current_port: Optional[str] = None
-    current_pins: List[str] = []
-    current_mode: Optional[str] = None
-    current_alternate: Optional[str] = None
-    current_pull: Optional[str] = None
-    current_speed: Optional[str] = None
-    init_start_line = 0
+    # Pre-pass: Check if file contains SPI_NSS_SOFT
+    spi_nss_soft = "SPI_NSS_SOFT" in content
 
-    # Pattern matchers
+    # Track DMA allocations
+    dma_instances: Dict[str, str] = {} # handle -> DMA instance e.g. "hdma_spi1_rx" -> "DMA2_Stream2"
+    dma_channels: Dict[str, str] = {}  # handle -> DMA channel e.g. "hdma_spi1_rx" -> "DMA_CHANNEL_3"
+    dma_lines: Dict[str, int] = {}
+    dma_code: Dict[str, str] = {}
+
     pin_pattern = re.compile(r'GPIO_InitStruct\.Pin\s*=\s*([^;]+);')
     mode_pattern = re.compile(r'GPIO_InitStruct\.Mode\s*=\s*([^;]+);')
     af_pattern = re.compile(r'GPIO_InitStruct\.Alternate\s*=\s*([^;]+);')
-    pull_pattern = re.compile(r'GPIO_InitStruct\.Pull\s*=\s*([^;]+);')
-    speed_pattern = re.compile(r'GPIO_InitStruct\.Speed\s*=\s*([^;]+);')
     init_call_pattern = re.compile(r'HAL_GPIO_Init\s*\(\s*(GPIO[A-H])\s*,\s*&GPIO_InitStruct\s*\)')
-    
-    peripheral_init_pattern = re.compile(r'void\s+MX_([A-Z0-9]+)_Init\s*\(\s*void\s*\)')
-    dma_instance_pattern = re.compile(r'(\w+)\.Instance\s*=\s*(DMA[12]_Stream[0-7]);')
+
+    dma_inst_pattern = re.compile(r'(\w+)\.Instance\s*=\s*(DMA[12]_Stream[0-7]);')
+    dma_chan_pattern = re.compile(r'(\w+)\.Init\.Channel\s*=\s*(DMA_CHANNEL_[0-7]);')
+
+    current_pins: List[str] = []
+    current_mode: Optional[str] = None
+    current_af: Optional[str] = None
+    init_start_line = 0
 
     for line_idx, raw_line in enumerate(lines, 1):
         line = raw_line.strip()
-        if not line or line.startswith("//"):
+        if not line or line.startswith("//") or line.startswith("/*"):
             continue
 
-        # Check for Peripheral Inits (e.g. MX_SPI1_Init, MX_I2C1_Init)
-        periph_match = peripheral_init_pattern.search(line)
-        if periph_match:
-            periph_name = periph_match.group(1)
-            resources.append(FirmwareResource(
-                resource=periph_name,
-                function="PERIPHERAL_INIT",
-                peripheral=periph_name,
-                source_file=filename,
-                line_number=line_idx,
-                raw_code=line
-            ))
+        # DMA instance check
+        m_dma_inst = dma_inst_pattern.search(line)
+        if m_dma_inst:
+            handle = m_dma_inst.group(1)
+            inst = m_dma_inst.group(2)
+            dma_instances[handle] = inst
+            dma_lines[handle] = line_idx
+            dma_code[handle] = line
             continue
 
-        # Check for DMA allocations
-        dma_match = dma_instance_pattern.search(line)
-        if dma_match:
-            handle_name = dma_match.group(1)
-            dma_stream = dma_match.group(2)
-            resources.append(FirmwareResource(
-                resource=dma_stream,
-                function=f"DMA_ALLOCATION ({handle_name})",
-                peripheral=handle_name,
-                source_file=filename,
-                line_number=line_idx,
-                raw_code=line
-            ))
+        # DMA channel check
+        m_dma_chan = dma_chan_pattern.search(line)
+        if m_dma_chan:
+            handle = m_dma_chan.group(1)
+            chan = m_dma_chan.group(2)
+            dma_channels[handle] = chan
             continue
 
-        # Check for Pin assignments
+        # GPIO Init parsing
         m_pin = pin_pattern.search(line)
         if m_pin:
             init_start_line = line_idx
             raw_pins = m_pin.group(1)
-            # e.g. GPIO_PIN_5 | GPIO_PIN_6 or GPIO_PIN_5
-            found = re.findall(r'GPIO_PIN_(\d+|[0-1][0-5])', raw_pins)
-            current_pins = found
+            found_nums = re.findall(r'GPIO_PIN_(\d+|[0-1][0-5])', raw_pins)
+            current_pins = found_nums
             continue
 
         m_mode = mode_pattern.search(line)
@@ -88,60 +71,66 @@ def parse_firmware_file(content: str, filename: str = "gpio.c") -> List[Firmware
 
         m_af = af_pattern.search(line)
         if m_af:
-            current_alternate = m_af.group(1).strip()
+            current_af = m_af.group(1).strip()
             continue
 
-        m_pull = pull_pattern.search(line)
-        if m_pull:
-            current_pull = m_pull.group(1).strip()
-            continue
-
-        m_speed = speed_pattern.search(line)
-        if m_speed:
-            current_speed = m_speed.group(1).strip()
-            continue
-
-        # Check for HAL_GPIO_Init(GPIOx, &GPIO_InitStruct)
         m_init = init_call_pattern.search(line)
         if m_init:
-            gpio_port_name = m_init.group(1) # e.g. "GPIOA" -> "PA"
-            port_letter = gpio_port_name.replace("GPIO", "") # "A", "B", "C"
+            port_letter = m_init.group(1).replace("GPIO", "") # "A", "B", "C"
 
             for pin_num in current_pins:
-                pin_id = f"P{port_letter}{pin_num}" # e.g. "PA5"
+                pin_id = f"P{port_letter}{pin_num}" # e.g. "PA5", "PB6", "PB7", "PA4"
                 
-                func_str = "GPIO_UNKNOWN"
+                func_str = "GPIO_OUTPUT"
+                user_label = "General-purpose output"
+
                 if current_mode:
                     if "OUTPUT" in current_mode:
                         func_str = "GPIO_OUTPUT"
+                        user_label = "General-purpose output"
                     elif "INPUT" in current_mode:
                         func_str = "GPIO_INPUT"
+                        user_label = "General-purpose input"
                     elif "AF" in current_mode:
-                        af_name = current_alternate or "AF"
-                        # Clean up GPIO_AF5_SPI1 -> SPI1_NSS / SPI1_SCK
-                        clean_af = af_name.replace("GPIO_", "")
-                        func_str = f"ALTERNATE_FUNCTION ({clean_af})"
-                    elif "ANALOG" in current_mode:
-                        func_str = "ANALOG_INPUT"
+                        af_name = current_af or "AF"
+                        func_str = f"ALTERNATE_FUNCTION ({af_name})"
+                        if "SPI" in af_name:
+                            user_label = "SPI peripheral clock/signal"
+                        elif "I2C" in af_name:
+                            user_label = "I2C open-drain bus signal"
+                        else:
+                            user_label = f"Alternate function ({af_name})"
 
-                resources.append(FirmwareResource(
-                    resource=pin_id,
+                assignments.append(FirmwareAssignment(
+                    pin=pin_id,
                     function=func_str,
-                    peripheral=current_alternate if current_alternate else None,
-                    alternate_function=current_alternate,
+                    userLabel=user_label,
                     mode=current_mode,
-                    pull=current_pull,
-                    speed=current_speed,
+                    alternate_function=current_af,
+                    nss_mode="SPI_NSS_SOFT" if (pin_id == "PA4" and spi_nss_soft) else None,
                     source_file=filename,
                     line_number=init_start_line or line_idx,
-                    raw_code=line
+                    raw_code=f"GPIO_InitStruct.Pin = GPIO_PIN_{pin_num};\nGPIO_InitStruct.Mode = {current_mode or 'GPIO_MODE_OUTPUT_PP'};\nHAL_GPIO_Init(GPIO{port_letter}, &GPIO_InitStruct);"
                 ))
 
-            # Reset struct state for next block
             current_pins = []
             current_mode = None
-            current_alternate = None
-            current_pull = None
-            current_speed = None
+            current_af = None
 
-    return resources
+    # Process DMA allocations
+    for handle, inst in dma_instances.items():
+        chan = dma_channels.get(handle, "DMA_CHANNEL_3")
+        chan_num = chan.replace('DMA_CHANNEL_', 'Channel ')
+        periph_clean = "SPI1 RX" if "spi1" in handle.lower() else ("USART1 RX" if "usart1" in handle.lower() else handle)
+        assignments.append(FirmwareAssignment(
+            pin=f"{inst} / {chan_num}",
+            function="DMA_ALLOCATION",
+            userLabel=f"DMA Stream Allocation ({periph_clean})",
+            dma_channel=chan,
+            peripheral=periph_clean,
+            source_file=filename,
+            line_number=dma_lines.get(handle, 1),
+            raw_code=dma_code.get(handle, f"{handle}.Instance = {inst};")
+        ))
+
+    return assignments

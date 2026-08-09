@@ -6,7 +6,7 @@
   }
   
   body {
-    background-color: #0A0D10;
+    background-color: #0B0D0F;
     color: #E2E8F0;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     margin: 0;
@@ -16,19 +16,17 @@
   }
 }
 
-/* Color theme token utilities */
-@utility bg-bg-dark { background-color: #0A0D10; }
-@utility bg-bg-surface { background-color: #11161B; }
-@utility bg-bg-elevated { background-color: #171D23; }
-@utility bg-bg-card { background-color: #141A21; }
+/* Calm Engineering Surface Utilities */
+@utility bg-bg-dark { background-color: #0B0D0F; }
+@utility bg-bg-surface { background-color: #121518; }
+@utility bg-bg-elevated { background-color: #171B1F; }
+@utility bg-bg-card { background-color: #1A1E23; }
 
-@utility border-border { border-color: #252C33; }
-@utility border-border-subtle { border-color: #1E252D; }
+@utility border-border { border-color: #24292E; }
+@utility border-border-subtle { border-color: #1E2328; }
 
-@utility text-tech-blue { color: #2563EB; }
-@utility bg-tech-blue { background-color: #2563EB; }
-@utility text-tech-cyan { color: #00E5FF; }
-@utility text-tech-accent { color: #3B82F6; }
+@utility text-tech-blue { color: #3B82F6; }
+@utility bg-tech-blue { background-color: #3B82F6; }
 
 @utility text-status-critical { color: #EF4444; }
 @utility bg-status-critical { background-color: #EF4444; }
@@ -42,26 +40,26 @@
 @utility bg-status-success { background-color: #10B981; }
 @utility border-status-success { border-color: #10B981; }
 
-/* Custom scrollbars for engineering density */
+/* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0A0D10;
+  background: #0B0D0F;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #252C33;
+  background: #24292E;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #36414E;
+  background: #363F48;
 }
 
-/* Code block highlight styling */
-pre, code {
+/* Monospace font strictly for code, pin IDs, filenames */
+pre, code, .font-mono-code {
   font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
 }

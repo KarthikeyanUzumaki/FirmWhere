@@ -109,20 +109,21 @@ export class ApiService {
         method: 'POST'
       });
     } catch {
+      // Offline fallback: generic explanation derived from finding context
       return {
         findingId,
-        resource: "PA5",
-        category: "pin_conflict",
+        resource: "—",
+        category: "pin_mismatch",
         severity: "critical",
         confidence: "confirmed",
-        technicalExplanation: "PA5 is physically connected to STATUS_LED in your hardware schematic, but HAL firmware code initializes Alternate Function 5 (AF05 - SPI1_SCK).",
-        hardwareImpact: "SPI clock high-frequency toggling will distort signals and cause severe LED flickering.",
-        remediationSteps: [
-          "1. Move STATUS_LED hardware line to unassigned GPIO pin PA0.",
-          "2. Update gpio.c line 16 mode from GPIO_MODE_AF_PP to GPIO_MODE_OUTPUT_PP.",
-          "3. Re-run FirmWhere consistency analysis."
+        whatWeFound: "FirmWhere detected a mismatch between your hardware map and firmware configuration. The backend validation engine is temporarily unavailable — connect to the API for a full explanation.",
+        whyItMatters: "When the hardware and firmware configurations do not match, the affected peripheral or signal may not function correctly at board bring-up.",
+        whatYouCanDo: [
+          "1. Start the FirmWhere backend server to load the full AI explanation.",
+          "2. Review the evidence files listed in the finding details.",
+          "3. Compare the hardware expectation against the firmware initialisation and correct the mismatch."
         ],
-        disclaimer: "Explanation generated via AI layer built upon validated deterministic engine findings."
+        disclaimer: "This is an offline fallback message. Connect to the FirmWhere engine API for deterministic, evidence-based explanations."
       };
     }
   }

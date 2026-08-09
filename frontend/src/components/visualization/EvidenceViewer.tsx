@@ -1,5 +1,5 @@
-import React from 'react';
-import { X, FileText, Code2, ShieldAlert, ArrowRight, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, FileText, Code2, ShieldAlert, ChevronDown, ChevronUp } from 'lucide-react';
 import { Finding } from '../../types';
 
 interface EvidenceViewerProps {
@@ -13,6 +13,8 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
   onClose,
   onOpenAIModal
 }) => {
+  const [showTechDetails, setShowTechDetails] = useState<boolean>(true);
+
   if (!finding) return null;
 
   const hwEvidence = finding.evidence.filter(e => e.type === 'hardware');
@@ -20,144 +22,120 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-bg-surface border border-border rounded-lg max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden font-mono">
-        {/* Modal Header */}
+      <div className="bg-bg-surface border border-border rounded-lg max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden font-sans text-xs">
+        {/* Drawer Header */}
         <div className="p-4 bg-bg-elevated border-b border-border flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className={`p-2 rounded ${
-              finding.severity === 'critical' ? 'bg-status-critical/20 text-status-critical border border-status-critical/40' : 'bg-status-warning/20 text-status-warning'
-            }`}>
-              <ShieldAlert className="w-5 h-5" />
-            </div>
+            <span className="font-mono font-bold text-sm text-white px-2.5 py-1 bg-bg-surface border border-border rounded">
+              {finding.resource}
+            </span>
             <div>
-              <div className="flex items-center space-x-2 text-xs">
-                <span className="uppercase font-bold tracking-wider text-status-critical px-2 py-0.5 bg-status-critical/10 rounded border border-status-critical/30">
-                  {finding.severity}
-                </span>
-                <span className="uppercase text-tech-cyan px-2 py-0.5 bg-tech-blue/20 rounded border border-tech-blue/30">
-                  {finding.confidence} Confidence
-                </span>
-                <span className="text-gray-400">Resource: {finding.resource}</span>
-              </div>
-              <h3 className="text-base font-bold text-white mt-1">{finding.title}</h3>
+              <h3 className="text-base font-bold text-white">{finding.title}</h3>
+              <div className="text-gray-400 text-xs mt-0.5">Resource Details & Compliance Evidence</div>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-white hover:bg-border/60 rounded transition"
+            className="p-1.5 text-gray-400 hover:text-white hover:bg-border rounded transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto space-y-6 text-xs">
-          {/* Side-by-Side Assignment Comparison */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 bg-bg-elevated border border-border rounded space-y-2">
-              <div className="text-[10px] text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-tech-accent" />
-                Hardware Map Expectation
-              </div>
-              <div className="text-sm font-bold text-white">{finding.hardwareAssignment}</div>
-              <div className="text-gray-400 text-[11px]">
-                Derived from physical schematic signal assignments.
-              </div>
-            </div>
-
-            <div className="p-4 bg-bg-elevated border border-border rounded space-y-2">
-              <div className="text-[10px] text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Code2 className="w-3.5 h-3.5 text-tech-cyan" />
-                STM32 HAL Firmware Initialization
-              </div>
-              <div className="text-sm font-bold text-white">{finding.firmwareAssignment}</div>
-              <div className="text-gray-400 text-[11px]">
-                Extracted from C HAL initialization code.
-              </div>
-            </div>
+        {/* Drawer Body */}
+        <div className="p-6 overflow-y-auto space-y-5">
+          {/* What is wrong? */}
+          <div className="p-4 bg-bg-elevated border border-border rounded space-y-1.5">
+            <span className="text-xs font-bold text-white">What is wrong?</span>
+            <p className="text-gray-300 leading-relaxed text-xs">{finding.reason}</p>
           </div>
 
-          {/* Root Cause & Recommendation */}
-          <div className="p-4 bg-bg-card border border-border rounded space-y-3">
-            <div>
-              <span className="text-gray-400 text-[10px] uppercase tracking-wider font-semibold">Root Cause Explanation</span>
-              <p className="text-gray-200 text-xs mt-1 leading-relaxed">{finding.reason}</p>
-            </div>
-            <div className="border-t border-border pt-2">
-              <span className="text-tech-cyan text-[10px] uppercase tracking-wider font-semibold">Deterministic Recommendation</span>
-              <p className="text-gray-200 text-xs mt-1 leading-relaxed">{finding.recommendation}</p>
-            </div>
+          {/* What you can do */}
+          <div className="p-4 bg-bg-elevated border border-border rounded space-y-1.5">
+            <span className="text-xs font-bold text-tech-blue">What you can do</span>
+            <p className="text-gray-300 leading-relaxed text-xs">{finding.recommendation}</p>
           </div>
 
-          {/* Source Evidence Blocks */}
+          {/* Expandable Technical Details Section */}
+          <div className="border border-border rounded overflow-hidden">
+            <button
+              onClick={() => setShowTechDetails(!showTechDetails)}
+              className="w-full p-3 bg-bg-elevated hover:bg-border/60 flex items-center justify-between text-xs font-semibold text-gray-200 transition"
+            >
+              <span>Technical details</span>
+              {showTechDetails ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+            </button>
+
+            {showTechDetails && (
+              <div className="p-4 bg-bg-surface space-y-3 border-t border-border font-mono text-xs">
+                <div className="grid grid-cols-2 gap-3 text-gray-300">
+                  <div>Target MCU: <strong className="text-white">STM32F446RE</strong></div>
+                  <div>Resource Pin: <strong className="text-white">{finding.resource}</strong></div>
+                  <div>Hardware source: <span className="text-tech-blue">{hwEvidence[0]?.source || 'hardware_map_conflict.csv'}</span></div>
+                  <div>Firmware source: <span className="text-tech-blue">{fwEvidence[0]?.source || 'firmware_conflict.c'}</span></div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border/60">
+                  <div className="p-2.5 bg-bg-elevated rounded border border-border space-y-1">
+                    <div className="text-[10px] text-gray-400 uppercase">Hardware Signal</div>
+                    <div className="text-white font-semibold text-xs">{finding.hardwareAssignment}</div>
+                  </div>
+                  <div className="p-2.5 bg-bg-elevated rounded border border-border space-y-1">
+                    <div className="text-[10px] text-gray-400 uppercase">Firmware Init</div>
+                    <div className="text-white font-semibold text-xs">{finding.firmwareAssignment}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Why FirmWhere Found This (Source Evidence) */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-gray-300 uppercase tracking-wider">
-              Exact Source Evidence Lines ({finding.evidence.length} Artifacts)
+            <h4 className="text-xs font-bold text-gray-200">
+              Why FirmWhere found this (Source code evidence)
             </h4>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono">
               {/* Hardware Evidence */}
-              <div className="space-y-2">
-                <span className="text-[11px] text-gray-400 flex items-center gap-1">
-                  <FileText className="w-3.5 h-3.5 text-tech-accent" /> Hardware Evidence:
+              <div className="space-y-1">
+                <span className="text-[11px] text-gray-400 flex items-center gap-1 font-sans">
+                  <FileText className="w-3.5 h-3.5 text-tech-blue" /> Hardware File Evidence
                 </span>
-                {hwEvidence.length > 0 ? (
-                  hwEvidence.map((e, idx) => (
-                    <div key={idx} className="p-3 bg-bg-elevated border border-border rounded space-y-1">
-                      <div className="flex justify-between text-[10px] text-gray-400">
-                        <span className="text-tech-accent font-bold">{e.source}</span>
-                        <span>Line #{e.line}</span>
-                      </div>
-                      <pre className="text-white bg-black/40 p-2 rounded text-[11px] overflow-x-auto border border-border/50">
-                        {e.content}
-                      </pre>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-3 bg-bg-elevated/40 border border-border/40 rounded text-gray-500 text-[11px]">
-                    No hardware map line attached.
+                {hwEvidence.map((e, idx) => (
+                  <div key={idx} className="p-2.5 bg-bg-elevated border border-border rounded space-y-1 text-xs">
+                    <div className="text-[10px] text-tech-blue font-bold">{e.source}</div>
+                    <pre className="text-white bg-black/40 p-2 rounded text-[11px] overflow-x-auto border border-border/50">
+                      {e.content}
+                    </pre>
                   </div>
-                )}
+                ))}
               </div>
 
               {/* Firmware Evidence */}
-              <div className="space-y-2">
-                <span className="text-[11px] text-gray-400 flex items-center gap-1">
-                  <Code2 className="w-3.5 h-3.5 text-tech-cyan" /> Firmware Source Code Evidence:
+              <div className="space-y-1">
+                <span className="text-[11px] text-gray-400 flex items-center gap-1 font-sans">
+                  <Code2 className="w-3.5 h-3.5 text-tech-blue" /> Firmware C Source Code
                 </span>
-                {fwEvidence.length > 0 ? (
-                  fwEvidence.map((e, idx) => (
-                    <div key={idx} className="p-3 bg-bg-elevated border border-border rounded space-y-1">
-                      <div className="flex justify-between text-[10px] text-gray-400">
-                        <span className="text-tech-cyan font-bold">{e.source}</span>
-                        <span>Line #{e.line}</span>
-                      </div>
-                      <pre className="text-white bg-black/40 p-2 rounded text-[11px] overflow-x-auto border border-border/50">
-                        {e.content}
-                      </pre>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-3 bg-bg-elevated/40 border border-border/40 rounded text-gray-500 text-[11px]">
-                    No firmware source line attached.
+                {fwEvidence.map((e, idx) => (
+                  <div key={idx} className="p-2.5 bg-bg-elevated border border-border rounded space-y-1 text-xs">
+                    <div className="text-[10px] text-tech-blue font-bold">{e.source}</div>
+                    <pre className="text-white bg-black/40 p-2 rounded text-[11px] overflow-x-auto border border-border/50">
+                      {e.content}
+                    </pre>
                   </div>
-                )}
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Optional Code Fix Snippet */}
+          {/* Code Fix Diff */}
           {finding.codeSnippet && (
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold text-gray-300 uppercase tracking-wider">
-                HAL Firmware Suggested Code Diff ({finding.codeSnippet.file})
+            <div className="space-y-1.5 font-mono">
+              <h4 className="text-xs font-bold text-gray-200 font-sans">
+                Suggested Firmware Code Diff ({finding.codeSnippet.file})
               </h4>
-              <div className="p-3 bg-black/60 border border-border rounded space-y-2">
-                <div className="text-[10px] text-gray-400 flex justify-between">
-                  <span>Current Code Lines {finding.codeSnippet.lineStart}-{finding.codeSnippet.lineEnd}</span>
-                  <span className="text-status-success">Suggested Compliance Diff</span>
-                </div>
+              <div className="p-3 bg-black/60 border border-border rounded space-y-2 text-xs">
                 <pre className="text-status-critical bg-status-critical/10 p-2 rounded text-[11px] overflow-x-auto border border-status-critical/30">
                   - {finding.codeSnippet.currentCode}
                 </pre>
@@ -169,13 +147,13 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="p-4 bg-bg-elevated border-t border-border flex items-center justify-between">
+        {/* Drawer Footer */}
+        <div className="p-4 bg-bg-elevated border-t border-border flex justify-between">
           <button
             onClick={onClose}
-            className="px-4 py-1.5 text-xs text-gray-300 hover:text-white bg-bg-surface hover:bg-border/60 border border-border rounded transition"
+            className="px-4 py-1.5 text-xs text-gray-300 hover:text-white bg-bg-surface border border-border rounded transition"
           >
-            Close Inspector
+            Close
           </button>
 
           <button
@@ -183,10 +161,9 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
               onClose();
               onOpenAIModal(finding);
             }}
-            className="px-4 py-1.5 text-xs font-semibold text-white bg-tech-blue hover:bg-blue-600 border border-blue-500 rounded flex items-center space-x-1.5 shadow-sm transition"
+            className="px-4 py-1.5 text-xs font-semibold text-white bg-tech-blue hover:bg-blue-600 rounded transition"
           >
-            <span>Explain with AI Layer</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            Explain with AI
           </button>
         </div>
       </div>

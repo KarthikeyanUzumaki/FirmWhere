@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cpu, ShieldCheck, Play, Sparkles, RefreshCw, Layers } from 'lucide-react';
+import { ShieldCheck, Cpu, RefreshCw, Layers, ArrowRight } from 'lucide-react';
 import { Project } from '../../types';
 
 interface AppHeaderProps {
@@ -21,71 +21,115 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onLoadDemo,
   isAnalyzing
 }) => {
+  const scrollToSection = (id: string) => {
+    if (activeView !== 'landing') {
+      setActiveView('landing');
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const isLanding = activeView === 'landing';
+
   return (
-    <header className="h-14 bg-bg-surface border-b border-border flex items-center justify-between px-4 sticky top-0 z-30 select-none">
-      {/* Brand & Positioning */}
-      <div className="flex items-center space-x-3">
+    <header className="h-16 bg-bg-surface/90 backdrop-blur-md border-b border-border flex items-center justify-between px-4 sm:px-8 sticky top-0 z-40 select-none">
+      {/* LEFT: Logo / Wordmark */}
+      <div className="flex items-center space-x-6">
         <button 
-          onClick={() => setActiveView('landing')} 
-          className="flex items-center space-x-2 text-white hover:opacity-90 transition"
+          onClick={() => {
+            setActiveView('landing');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }} 
+          className="flex items-center space-x-2.5 text-white hover:opacity-90 transition text-left group"
         >
-          <div className="w-8 h-8 rounded bg-tech-blue/20 border border-tech-blue/40 flex items-center justify-center text-tech-cyan shadow-sm">
-            <ShieldCheck className="w-5 h-5 text-tech-cyan" />
+          <div className="w-8 h-8 rounded-lg bg-tech-blue/20 border border-tech-blue/40 flex items-center justify-center text-tech-blue group-hover:border-tech-blue/60 transition">
+            <ShieldCheck className="w-5 h-5" />
           </div>
-          <div className="flex flex-col text-left">
-            <span className="font-bold text-base tracking-wide text-white font-mono flex items-center gap-1.5">
-              FirmWhere <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 bg-tech-blue/20 text-tech-accent border border-tech-blue/30 rounded">v1.0 MVP</span>
-            </span>
-          </div>
+          <span className="font-bold text-lg tracking-tight text-white">FirmWhere</span>
         </button>
 
-        <div className="h-5 w-px bg-border/80 hidden sm:block" />
-
-        {/* MCU & Project Target Info */}
-        {currentProject && (
-          <div className="hidden sm:flex items-center space-x-2 text-xs font-mono">
-            <span className="text-gray-400">Target:</span>
-            <div className="flex items-center space-x-1 px-2 py-1 bg-bg-elevated border border-border rounded text-gray-200">
-              <Cpu className="w-3.5 h-3.5 text-tech-accent" />
-              <span className="font-semibold text-white">{currentProject.mcuTarget}</span>
-              <span className="text-gray-500 text-[10px]">(LQFP64)</span>
+        {!isLanding && currentProject && (
+          <div className="hidden lg:flex items-center space-x-2 text-xs font-sans text-gray-400 pl-4 border-l border-border">
+            <span>Board:</span>
+            <div className="flex items-center space-x-1.5 px-2.5 py-1 bg-bg-elevated border border-border rounded text-gray-200">
+              <Cpu className="w-3.5 h-3.5 text-tech-blue" />
+              <span className="font-medium font-mono text-[11px]">{currentProject.mcuTarget}</span>
             </div>
-            <div className="px-2 py-1 bg-bg-elevated border border-border rounded text-gray-400">
-              {currentProject.boardRevision}
-            </div>
+            <span className="text-gray-500 font-mono text-[11px]">{currentProject.boardRevision}</span>
           </div>
         )}
       </div>
 
-      {/* Connection status & CTA Controls */}
-      <div className="flex items-center space-x-3">
-        {/* Backend Connection Indicator */}
-        <div className="hidden md:flex items-center space-x-1.5 text-[11px] font-mono px-2.5 py-1 bg-bg-elevated border border-border rounded">
-          <span className={`w-2 h-2 rounded-full ${isBackendConnected ? 'bg-status-success animate-pulse' : 'bg-amber-500'}`} />
-          <span className="text-gray-300">
-            {isBackendConnected ? 'FastAPI Engine Connected' : 'Offline Demo Mode'}
-          </span>
-        </div>
+      {/* CENTER: Horizontal Navigation for Landing Page */}
+      {isLanding && (
+        <nav className="hidden md:flex items-center space-x-8 text-xs font-medium text-gray-300">
+          <button 
+            onClick={() => scrollToSection('product')}
+            className="hover:text-white transition"
+          >
+            Product
+          </button>
+          <button 
+            onClick={() => scrollToSection('how-it-works')}
+            className="hover:text-white transition"
+          >
+            How it works
+          </button>
+          <button 
+            onClick={() => scrollToSection('validation')}
+            className="hover:text-white transition"
+          >
+            Validation
+          </button>
+          <button 
+            onClick={() => scrollToSection('supported-boards')}
+            className="hover:text-white transition"
+          >
+            Supported Boards
+          </button>
+        </nav>
+      )}
 
-        {/* Load Demo Button */}
+      {/* RIGHT: CTAs & Actions */}
+      <div className="flex items-center space-x-3">
+        {!isLanding && (
+          <div className="hidden md:flex items-center space-x-1.5 text-xs text-gray-400 px-2.5 py-1 bg-bg-elevated border border-border rounded">
+            <span className={`w-2 h-2 rounded-full ${isBackendConnected ? 'bg-status-success' : 'bg-status-warning'}`} />
+            <span>{isBackendConnected ? 'Analysis ready' : 'Sample preview'}</span>
+          </div>
+        )}
+
         <button
           onClick={onLoadDemo}
-          className="px-3 py-1.5 text-xs font-mono font-medium text-gray-300 hover:text-white bg-bg-elevated hover:bg-border/60 border border-border rounded flex items-center space-x-1.5 transition"
-          title="Load Sample STM32 Hardware Mismatch Demo Project"
+          className="px-3.5 py-2 text-xs font-medium text-gray-200 hover:text-white bg-bg-elevated hover:bg-border border border-border rounded-lg flex items-center space-x-1.5 transition"
         >
-          <Layers className="w-3.5 h-3.5 text-tech-cyan" />
-          <span>Load STM32 Demo</span>
+          <Layers className="w-3.5 h-3.5 text-tech-blue" />
+          <span>Try Sample Project</span>
         </button>
 
-        {/* Run Analysis Action */}
-        <button
-          onClick={onRunAnalysis}
-          disabled={isAnalyzing}
-          className="px-3.5 py-1.5 text-xs font-mono font-semibold text-white bg-tech-blue hover:bg-blue-600 border border-blue-500 rounded flex items-center space-x-1.5 shadow-sm transition disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isAnalyzing ? 'animate-spin' : ''}`} />
-          <span>{isAnalyzing ? 'Analyzing...' : 'Run Analysis'}</span>
-        </button>
+        {isLanding ? (
+          <button
+            onClick={() => setActiveView('upload')}
+            className="px-4 py-2 text-xs font-semibold text-white bg-tech-blue hover:bg-blue-600 rounded-lg flex items-center space-x-1.5 transition shadow-md shadow-tech-blue/20"
+          >
+            <span>Check a Project</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        ) : (
+          <button
+            onClick={onRunAnalysis}
+            disabled={isAnalyzing}
+            className="px-4 py-2 text-xs font-semibold text-white bg-tech-blue hover:bg-blue-600 rounded-lg flex items-center space-x-1.5 transition shadow-sm disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isAnalyzing ? 'animate-spin' : ''}`} />
+            <span>{isAnalyzing ? 'Checking...' : 'Check Project'}</span>
+          </button>
+        )}
       </div>
     </header>
   );

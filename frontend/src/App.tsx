@@ -4,7 +4,6 @@ import { AppSidebar } from './components/layout/AppSidebar';
 import { LandingPage } from './features/landing/LandingPage';
 import { ResultsDashboard } from './features/results/ResultsDashboard';
 import { MCUPinMap } from './components/visualization/MCUPinMap';
-import { ConfigReview } from './features/configuration/ConfigReview';
 import { CreateProjectWizard } from './features/projects/CreateProjectWizard';
 
 import { Project, AnalysisResult } from './types';
@@ -18,12 +17,10 @@ export function App() {
   const [isBackendConnected, setIsBackendConnected] = useState<boolean>(true);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
 
-  // Initial check on API backend connection & load demo
   useEffect(() => {
     ApiService.getHealth()
       .then(() => {
         setIsBackendConnected(true);
-        // Load default project from backend API
         ApiService.loadDemoProject().then(proj => {
           setCurrentProject(proj);
           if (proj.lastAnalysisResult) {
@@ -89,7 +86,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-bg-dark text-gray-100 flex flex-col font-sans selection:bg-tech-blue selection:text-white">
-      {/* Top Engineering Header */}
+      {/* Top Header */}
       <AppHeader
         currentProject={currentProject}
         activeView={activeView}
@@ -100,17 +97,18 @@ export function App() {
         isAnalyzing={isAnalyzing}
       />
 
-      {/* Body Area */}
+      {/* Main Container */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Navigation Sidebar */}
-        <AppSidebar
-          activeView={activeView}
-          setActiveView={setActiveView}
-          currentProject={currentProject}
-        />
+        {/* Render sidebar strictly on internal pages, NOT on Landing page */}
+        {activeView !== 'landing' && (
+          <AppSidebar
+            activeView={activeView}
+            setActiveView={setActiveView}
+            currentProject={currentProject}
+          />
+        )}
 
-        {/* Main Content Workspace */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-bg-dark">
+        <main className={`flex-1 overflow-y-auto bg-bg-dark ${activeView === 'landing' ? 'p-0' : 'p-4 sm:p-6'}`}>
           {activeView === 'landing' && (
             <LandingPage
               onAnalyzeProject={() => setActiveView('upload')}
@@ -123,18 +121,13 @@ export function App() {
               analysisResult={analysisResult}
               onReanalyze={handleRunAnalysis}
               isAnalyzing={isAnalyzing}
+              onOpenPinMap={() => setActiveView('pinmap')}
             />
           )}
 
           {activeView === 'pinmap' && (
             <MCUPinMap
               analysisResult={analysisResult}
-            />
-          )}
-
-          {activeView === 'config' && (
-            <ConfigReview
-              project={currentProject}
             />
           )}
 

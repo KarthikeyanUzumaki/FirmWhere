@@ -1,28 +1,36 @@
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
-class HardwareResource(BaseModel):
-    component: str  # e.g. "MPU6050", "OLED", "STATUS_LED"
-    interface: str  # e.g. "I2C1", "GPIO", "SPI1"
-    signal: str     # e.g. "SDA", "SCL", "OUTPUT", "NSS", "TX"
-    pin: str        # e.g. "PB7", "PB6", "PA5", "PA9"
-    line_number: Optional[int] = None
-    source_file: Optional[str] = "hardware.csv"
+class HardwareAssignment(BaseModel):
+    pin: str                   # e.g. "PA5", "PB6", "PB7", "PA4"
+    component: str             # e.g. "SPI_FLASH", "MPU6050", "OLED"
+    interface: str             # e.g. "SPI1", "I2C1", "GPIO"
+    signal: str                # e.g. "SCK", "SDA", "SCL", "NSS", "OUTPUT"
+    userLabel: str             # e.g. "Flash memory — Clock signal"
+    line_number: int           # e.g. 2
+    source_file: str = "hardware_map_conflict.csv"
 
-class FirmwareResource(BaseModel):
-    resource: str           # e.g. "PA5", "PB6", "I2C1", "SPI1", "DMA1_Stream5"
-    function: str           # e.g. "GPIO_OUTPUT", "SPI1_NSS", "I2C1_SCL", "USART2_RX"
-    peripheral: Optional[str] = None # e.g. "SPI1", "I2C1", "USART2"
-    alternate_function: Optional[str] = None # e.g. "AF05", "AF04"
-    mode: Optional[str] = None       # e.g. "GPIO_MODE_AF_PP", "GPIO_MODE_OUTPUT_PP"
-    pull: Optional[str] = None       # e.g. "GPIO_NOPULL", "GPIO_PULLUP"
-    speed: Optional[str] = None      # e.g. "GPIO_SPEED_FREQ_VERY_HIGH"
-    source_file: str                 # e.g. "gpio.c", "main.c", "spi.c"
-    line_number: int                 # e.g. 42
-    raw_code: Optional[str] = None   # exact string snippet
+class FirmwareAssignment(BaseModel):
+    pin: str                   # e.g. "PA5", "PB6", "PB7", "PA4", "DMA2_Stream2"
+    function: str              # e.g. "GPIO_OUTPUT", "SPI1_SCK", "I2C1_SDA"
+    userLabel: str             # e.g. "General-purpose output", "I2C1 SCL Clock"
+    mode: Optional[str] = None # e.g. "GPIO_MODE_OUTPUT_PP", "GPIO_MODE_AF_OD"
+    alternate_function: Optional[str] = None # e.g. "GPIO_AF5_SPI1"
+    nss_mode: Optional[str] = None           # e.g. "SPI_NSS_SOFT"
+    dma_channel: Optional[str] = None        # e.g. "DMA_CHANNEL_3"
+    peripheral: Optional[str] = None         # e.g. "SPI1_RX", "USART1_RX"
+    source_file: str = "firmware_conflict.c"
+    line_number: int = 1
+    raw_code: Optional[str] = None
+
+class MCUCapability(BaseModel):
+    pin: str
+    isGpioCapable: bool
+    pinType: str
+    alternateFunctions: List[str] = [] # e.g. ["SPI1_SCK", "TIM2_CH1"]
 
 class EvidenceItem(BaseModel):
-    type: str  # "hardware" | "firmware"
-    source: str # e.g. "hardware.csv:6" or "gpio.c:42"
+    type: str       # "hardware" | "firmware"
+    source: str     # e.g. "hardware_map_conflict.csv:2" or "firmware_conflict.c:21"
     line: int
-    content: str # Raw line content
+    content: str    # Raw line content from actual file

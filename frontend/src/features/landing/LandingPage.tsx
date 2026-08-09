@@ -1,5 +1,9 @@
 import React from 'react';
-import { ShieldCheck, Cpu, ArrowRight, Layers, FileCode2, Zap, CheckCircle2, AlertTriangle, GitCompare } from 'lucide-react';
+import { 
+  ArrowRight, ShieldCheck, Cpu, Layers, AlertCircle, 
+  CheckCircle2, FileText, Code2, ArrowDown, Sparkles,
+  Zap, Compass, ShieldAlert, GitCompare
+} from 'lucide-react';
 
 interface LandingPageProps {
   onAnalyzeProject: () => void;
@@ -11,142 +15,473 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onLoadDemo
 }) => {
   return (
-    <div className="space-y-8 max-w-6xl mx-auto py-4">
-      {/* Hero Section */}
-      <section className="p-8 bg-bg-surface border border-border rounded-lg space-y-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-tech-blue/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
+    <div className="min-h-screen bg-bg-dark text-gray-100 font-sans select-none overflow-x-hidden">
 
-        <div className="inline-flex items-center space-x-2 px-3 py-1 bg-tech-blue/15 border border-tech-blue/30 rounded text-tech-cyan text-xs font-mono">
-          <ShieldCheck className="w-4 h-4" />
-          <span>Engineering Validation Layer for Embedded Engineers</span>
-        </div>
+      {/* ========================================================================= */}
+      {/* HERO SECTION                                                             */}
+      {/* ========================================================================= */}
+      <section className="relative pt-12 pb-20 md:pt-20 md:pb-32 px-4 sm:px-8 max-w-7xl mx-auto">
+        {/* Subtle Ambient Background Lighting */}
+        <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-tech-blue/10 rounded-full blur-3xl pointer-events-none -z-10" />
+        <div className="absolute top-1/3 left-1/4 w-80 h-80 bg-indigo-600/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
-        <div className="space-y-3">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white font-mono tracking-tight leading-tight">
-            Catch hardware–firmware conflicts before they become hardware bugs.
-          </h1>
-          <p className="text-sm sm:text-base text-gray-300 font-mono max-w-3xl leading-relaxed">
-            Validate MCU pin assignments, peripherals, DMA streams, and HAL firmware configuration prior to board bring-up. Eliminates hidden pin double-booking, mode mismatches, and bus conflicts deterministically.
-          </p>
-        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          
+          {/* LEFT: Copy & CTAs (7 cols on lg) */}
+          <div className="lg:col-span-7 space-y-8 text-left">
+            {/* Small Eyebrow Badge */}
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1 bg-tech-blue/10 border border-tech-blue/30 rounded-full text-tech-blue text-[11px] font-semibold tracking-wider uppercase">
+              <Zap className="w-3.5 h-3.5" />
+              <span>HARDWARE–FIRMWARE VALIDATION</span>
+            </div>
 
-        {/* CTAs */}
-        <div className="flex flex-wrap items-center gap-4 pt-2 font-mono">
-          <button
-            onClick={onAnalyzeProject}
-            className="px-5 py-2.5 bg-tech-blue hover:bg-blue-600 text-white font-bold text-xs rounded border border-blue-500 flex items-center space-x-2 shadow-lg shadow-blue-900/30 transition"
-          >
-            <span>Analyze a Project</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+            {/* Main Heading */}
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.12]">
+              Make sure your hardware <br className="hidden sm:inline" />
+              and firmware <span className="text-tech-blue">agree.</span>
+            </h1>
 
-          <button
-            onClick={onLoadDemo}
-            className="px-5 py-2.5 bg-bg-elevated hover:bg-border text-white font-bold text-xs rounded border border-border flex items-center space-x-2 transition"
-          >
-            <Layers className="w-4 h-4 text-tech-cyan" />
-            <span>Load Sample STM32 Demo</span>
-          </button>
-        </div>
+            {/* Supporting Paragraph */}
+            <p className="text-base sm:text-lg text-gray-300 max-w-2xl leading-relaxed">
+              FirmWhere checks your hardware map against your firmware configuration and helps you catch conflicts before they become real hardware problems.
+            </p>
 
-        {/* Technical Target Specs Pill */}
-        <div className="pt-4 border-t border-border/60 flex flex-wrap items-center gap-6 text-xs font-mono text-gray-400">
-          <div className="flex items-center space-x-2">
-            <Cpu className="w-4 h-4 text-tech-accent" />
-            <span>Initial Target: <strong className="text-white">STM32F446RE (LQFP64)</strong></span>
+            {/* CTA Row */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+              <button
+                onClick={onAnalyzeProject}
+                className="px-6 py-3.5 bg-tech-blue hover:bg-blue-600 text-white font-semibold text-sm rounded-lg flex items-center justify-center space-x-2 transition shadow-lg shadow-tech-blue/25 group"
+              >
+                <span>Check a Project</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </button>
+
+              <button
+                onClick={onLoadDemo}
+                className="px-6 py-3.5 bg-bg-surface hover:bg-bg-elevated text-gray-200 hover:text-white font-semibold text-sm rounded-lg border border-border flex items-center justify-center space-x-2 transition"
+              >
+                <Layers className="w-4 h-4 text-tech-blue" />
+                <span>Try a Sample Project</span>
+              </button>
+            </div>
+
+            {/* Key Value Micro Badges */}
+            <div className="pt-4 flex flex-wrap items-center gap-6 text-xs text-gray-400 font-medium border-t border-border/60">
+              <div className="flex items-center space-x-2">
+                <CheckCircle2 className="w-4 h-4 text-status-success shrink-0" />
+                <span>100% Deterministic Engine</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <CheckCircle2 className="w-4 h-4 text-status-success shrink-0" />
+                <span>Zero AI Re-evaluations</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <CheckCircle2 className="w-4 h-4 text-status-success shrink-0" />
+                <span>Source Line Tracing</span>
+              </div>
+            </div>
           </div>
-          <div>Rule Engine: <strong className="text-status-success">100% Deterministic</strong></div>
-          <div>Bus Awareness: <strong className="text-tech-cyan">I2C / SPI / CAN / DMA</strong></div>
+
+          {/* RIGHT: Hero Engineering Visual (5 cols on lg) */}
+          <div className="lg:col-span-5 relative">
+            <div className="relative bg-bg-surface/90 border border-border rounded-xl p-5 shadow-2xl space-y-4 overflow-hidden backdrop-blur-sm">
+              {/* Top Bar Decoration */}
+              <div className="flex items-center justify-between border-b border-border/80 pb-3 text-xs text-gray-400">
+                <div className="flex items-center space-x-2 font-mono text-[11px]">
+                  <span className="w-2 h-2 rounded-full bg-tech-blue animate-pulse" />
+                  <span className="text-gray-200 font-semibold">FirmWhere Validation Pipeline</span>
+                </div>
+                <span className="text-[10px] px-2 py-0.5 bg-bg-elevated border border-border rounded text-gray-400 font-mono">
+                  STM32F446RE
+                </span>
+              </div>
+
+              {/* Central Engineering System Flow Graphics */}
+              <div className="space-y-3 py-1">
+                {/* Hardware Map Input Card */}
+                <div className="p-3 bg-bg-elevated/90 border border-border rounded-lg space-y-1.5 transition hover:border-tech-blue/40">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-gray-300 flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-tech-blue" />
+                      Hardware Map (hardware_map_conflict.csv)
+                    </span>
+                    <span className="text-[10px] text-gray-500 font-mono">10 Signals</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                    <div className="px-2 py-1 bg-bg-surface rounded border border-border text-gray-300 flex justify-between">
+                      <span className="text-gray-400">SPI_FLASH</span>
+                      <span className="text-tech-blue font-bold">PA5</span>
+                    </div>
+                    <div className="px-2 py-1 bg-bg-surface rounded border border-border text-gray-300 flex justify-between">
+                      <span className="text-gray-400">MPU6050 SCL</span>
+                      <span className="text-tech-blue font-bold">PB6</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Central Engine Checker Node */}
+                <div className="relative py-2 flex items-center justify-center">
+                  <div className="w-full border-t border-dashed border-tech-blue/30 absolute" />
+                  <div className="relative z-10 px-4 py-1.5 bg-tech-blue/20 border border-tech-blue/50 rounded-full text-tech-blue font-semibold text-xs flex items-center space-x-2 shadow-lg shadow-tech-blue/10">
+                    <GitCompare className="w-4 h-4" />
+                    <span>Hardware ↔ Firmware Deterministic Check</span>
+                  </div>
+                </div>
+
+                {/* Firmware Initialization Card */}
+                <div className="p-3 bg-bg-elevated/90 border border-border rounded-lg space-y-1.5 transition hover:border-tech-blue/40">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-gray-300 flex items-center gap-1.5">
+                      <Code2 className="w-3.5 h-3.5 text-tech-blue" />
+                      Firmware C Init (firmware_conflict.c)
+                    </span>
+                    <span className="text-[10px] text-gray-500 font-mono">HAL C Code</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                    <div className="px-2 py-1 bg-bg-surface rounded border border-border text-gray-300 flex justify-between">
+                      <span className="text-gray-400">PA5 Mode</span>
+                      <span className="text-status-critical font-bold">GPIO_OUT</span>
+                    </div>
+                    <div className="px-2 py-1 bg-bg-surface rounded border border-border text-gray-300 flex justify-between">
+                      <span className="text-gray-400">PB6 Mode</span>
+                      <span className="text-status-critical font-bold">GPIO_OUT</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Finding Result Floating Badge */}
+                <div className="p-3 bg-bg-card border border-status-critical/30 rounded-lg flex items-center justify-between text-xs">
+                  <div className="flex items-center space-x-2.5">
+                    <ShieldAlert className="w-4 h-4 text-status-critical shrink-0" />
+                    <div>
+                      <div className="font-semibold text-white">4 Problems Detected</div>
+                      <div className="text-[11px] text-gray-400">PA5, PB6, PB7 Mismatches & DMA Collision</div>
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded bg-status-critical/15 text-status-critical text-[10px] font-bold border border-status-critical/30">
+                    Action Required
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Technical Architecture Flow Graphic */}
-      <section className="p-6 bg-bg-surface border border-border rounded-lg space-y-4">
-        <h2 className="text-sm font-bold text-gray-200 font-mono uppercase tracking-wider flex items-center gap-2">
-          <GitCompare className="w-4 h-4 text-tech-cyan" />
-          Validation Flow Architecture
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs text-center">
-          {/* Step 1 */}
-          <div className="p-4 bg-bg-elevated border border-border rounded space-y-2">
-            <div className="text-tech-cyan font-bold uppercase text-[10px]">1. Hardware Map Input</div>
-            <div className="p-3 bg-black/50 border border-border/60 rounded text-[11px] text-gray-300 text-left">
-              CSV / JSON Pins:<br />
-              <span className="text-tech-cyan">MPU6050, I2C1, SDA, PB7</span><br />
-              <span className="text-status-critical">STATUS_LED, GPIO, OUTPUT, PA5</span>
-            </div>
-            <p className="text-[11px] text-gray-400">Parsed into normalized Hardware Resource Model</p>
+      {/* ========================================================================= */}
+      {/* SECTION BELOW HERO: CATCH PROBLEMS BEFORE BOARD BRING-UP                   */}
+      {/* ========================================================================= */}
+      <section id="product" className="py-20 bg-bg-surface/60 border-y border-border px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto space-y-14">
+          
+          {/* Header */}
+          <div className="text-center space-y-3 max-w-3xl mx-auto">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Catch problems before board bring-up.
+            </h2>
+            <p className="text-base text-gray-300 leading-relaxed">
+              FirmWhere compares your hardware assignments with your firmware configuration and highlights anything that doesn't agree.
+            </p>
           </div>
 
-          {/* Step 2 Engine */}
-          <div className="p-4 bg-bg-elevated border border-tech-blue/40 rounded space-y-2 relative">
-            <div className="text-tech-blue font-bold uppercase text-[10px] flex items-center justify-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5" /> 2. FirmWhere Engine
+          {/* Three Feature Blocks */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Block 1 */}
+            <div className="p-8 bg-bg-surface border border-border rounded-xl space-y-4 hover:border-tech-blue/40 transition group">
+              <div className="w-12 h-12 rounded-lg bg-tech-blue/15 border border-tech-blue/30 flex items-center justify-center text-tech-blue group-hover:scale-105 transition-transform">
+                <ShieldAlert className="w-6 h-6" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold text-white tracking-wide">
+                  CATCH CONFLICTS EARLY
+                </h3>
+                <p className="text-sm text-gray-300 leading-relaxed">
+                  Find pin and resource conflicts before they become difficult hardware debugging problems on physical PCBs.
+                </p>
+              </div>
             </div>
-            <div className="p-3 bg-tech-blue/10 border border-tech-blue/30 rounded text-[11px] text-white text-left space-y-1">
-              <div>• STM32F446RE Pinout Model</div>
-              <div>• Bus Sharing Evaluator (I2C/SPI)</div>
-              <div>• DMA Stream Collision Checker</div>
+
+            {/* Block 2 */}
+            <div className="p-8 bg-bg-surface border border-border rounded-xl space-y-4 hover:border-tech-blue/40 transition group">
+              <div className="w-12 h-12 rounded-lg bg-tech-blue/15 border border-tech-blue/30 flex items-center justify-center text-tech-blue group-hover:scale-105 transition-transform">
+                <Sparkles className="w-6 h-6" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold text-white tracking-wide">
+                  UNDERSTAND WHAT WENT WRONG
+                </h3>
+                <p className="text-sm text-gray-300 leading-relaxed">
+                  Get a clear explanation of what doesn't match, why it matters, and what you can do to resolve it.
+                </p>
+              </div>
             </div>
-            <p className="text-[11px] text-status-success font-semibold">100% Deterministic Rule Engine</p>
+
+            {/* Block 3 */}
+            <div className="p-8 bg-bg-surface border border-border rounded-xl space-y-4 hover:border-tech-blue/40 transition group">
+              <div className="w-12 h-12 rounded-lg bg-tech-blue/15 border border-tech-blue/30 flex items-center justify-center text-tech-blue group-hover:scale-105 transition-transform">
+                <FileText className="w-6 h-6" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold text-white tracking-wide">
+                  SEE THE EVIDENCE
+                </h3>
+                <p className="text-sm text-gray-300 leading-relaxed">
+                  Trace every result back to the hardware map line and firmware source code statement that caused it.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* PRODUCT WORKFLOW SECTION                                                  */}
+      {/* ========================================================================= */}
+      <section id="how-it-works" className="py-24 px-4 sm:px-8 max-w-7xl mx-auto space-y-16">
+        <div className="text-center space-y-3 max-w-2xl mx-auto">
+          <div className="text-xs font-semibold text-tech-blue uppercase tracking-widest">
+            ENGINEERING WORKFLOW
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Simple process. Deterministic validation.
+          </h2>
+          <p className="text-sm text-gray-400">
+            Four clear steps to ensure your hardware schematic and C firmware initialization match cleanly.
+          </p>
+        </div>
+
+        {/* 4 Steps Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Step 1 */}
+          <div className="p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative group hover:border-tech-blue/50 transition">
+            <div className="text-3xl font-extrabold text-tech-blue font-mono">01</div>
+            <div className="space-y-1.5">
+              <h4 className="text-base font-bold text-white">Upload Hardware</h4>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                Upload CSV or JSON hardware map detailing component pin connections.
+              </p>
+            </div>
+            <div className="pt-2 text-[11px] font-mono text-gray-500">
+              hardware_map_conflict.csv
+            </div>
+          </div>
+
+          {/* Step 2 */}
+          <div className="p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative group hover:border-tech-blue/50 transition">
+            <div className="text-3xl font-extrabold text-tech-blue font-mono">02</div>
+            <div className="space-y-1.5">
+              <h4 className="text-base font-bold text-white">Upload Firmware</h4>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                Upload C/C++ HAL source code files containing MCU initializations.
+              </p>
+            </div>
+            <div className="pt-2 text-[11px] font-mono text-gray-500">
+              firmware_conflict.c
+            </div>
           </div>
 
           {/* Step 3 */}
-          <div className="p-4 bg-bg-elevated border border-border rounded space-y-2">
-            <div className="text-tech-cyan font-bold uppercase text-[10px]">3. STM32 HAL Firmware</div>
-            <div className="p-3 bg-black/50 border border-border/60 rounded text-[11px] text-gray-300 text-left">
-              C Source Code (gpio.c):<br />
-              <span className="text-status-critical">PA5 → GPIO_AF5_SPI1 (line 16)</span><br />
-              <span className="text-status-warning font-bold">DMA1_Stream5 → hdma_spi1_rx</span>
+          <div className="p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative group hover:border-tech-blue/50 transition">
+            <div className="text-3xl font-extrabold text-tech-blue font-mono">03</div>
+            <div className="space-y-1.5">
+              <h4 className="text-base font-bold text-white">FirmWhere Checks</h4>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                Validation engine compares Hardware ↔ Firmware assignments deterministically.
+              </p>
             </div>
-            <p className="text-[11px] text-gray-400">Extracted from C HAL initialization code</p>
+            <div className="pt-2 text-[11px] font-mono text-tech-blue">
+              HardwareAssignment ↔ FirmwareAssignment
+            </div>
+          </div>
+
+          {/* Step 4 */}
+          <div className="p-6 bg-bg-surface border border-border rounded-xl space-y-4 relative group hover:border-tech-blue/50 transition">
+            <div className="text-3xl font-extrabold text-tech-blue font-mono">04</div>
+            <div className="space-y-1.5">
+              <h4 className="text-base font-bold text-white">Fix & Re-check</h4>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                Apply clear remediation steps before physical board bring-up.
+              </p>
+            </div>
+            <div className="pt-2 text-[11px] font-mono text-status-success">
+              ✓ Ready for Bring-up
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Core Engineering Features */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-xs">
-        <div className="p-5 bg-bg-surface border border-border rounded space-y-2">
-          <div className="flex items-center space-x-2 text-status-critical font-bold text-sm">
-            <AlertTriangle className="w-4 h-4" />
-            <span>Pin & Mode Conflict Engine</span>
+      {/* ========================================================================= */}
+      {/* RESULT PREVIEW SECTION                                                    */}
+      {/* ========================================================================= */}
+      <section id="validation" className="py-20 bg-bg-surface/50 border-y border-border px-4 sm:px-8">
+        <div className="max-w-6xl mx-auto space-y-10">
+          
+          <div className="text-center space-y-3 max-w-2xl mx-auto">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              See what FirmWhere finds.
+            </h2>
+            <p className="text-sm text-gray-300">
+              Clear, severity-based findings with human explanations and exact source line evidence.
+            </p>
           </div>
-          <p className="text-gray-300 leading-relaxed">
-            Identifies hardware pins configured as GPIO Output in schematics while HAL firmware initializes alternate functions or opposite modes (e.g. PA5 double-booked for LED & SPI clock).
-          </p>
-        </div>
 
-        <div className="p-5 bg-bg-surface border border-border rounded space-y-2">
-          <div className="flex items-center space-x-2 text-status-success font-bold text-sm">
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Bus-Aware Resource Sharing</span>
-          </div>
-          <p className="text-gray-300 leading-relaxed">
-            Distinguishes illegal exclusive pin conflicts from legal shared open-drain bus lines (e.g. MPU6050 and OLED display sharing I2C1_SDA on PB7).
-          </p>
-        </div>
+          {/* Realistic Miniature Results Interface */}
+          <div className="bg-bg-surface border border-border rounded-xl p-6 shadow-2xl space-y-6">
+            
+            {/* Header row */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <h3 className="text-xl font-bold text-white">Your project needs attention</h3>
+                <p className="text-xs text-gray-400 mt-0.5">We found 4 problems that may affect how your project works.</p>
+              </div>
 
-        <div className="p-5 bg-bg-surface border border-border rounded space-y-2">
-          <div className="flex items-center space-x-2 text-tech-cyan font-bold text-sm">
-            <Zap className="w-4 h-4" />
-            <span>DMA Stream Collision Checks</span>
-          </div>
-          <p className="text-gray-300 leading-relaxed">
-            Detects concurrent DMA stream allocations across multiple peripherals on the STM32 DMA controller prior to runtime memory corruption.
-          </p>
-        </div>
+              <div className="flex items-center space-x-2 text-xs">
+                <span className="px-2.5 py-1 bg-status-critical/15 text-status-critical border border-status-critical/30 rounded font-semibold">
+                  4 Problems
+                </span>
+                <span className="px-2.5 py-1 bg-status-success/15 text-status-success border border-status-success/30 rounded font-semibold">
+                  1 Passed
+                </span>
+              </div>
+            </div>
 
-        <div className="p-5 bg-bg-surface border border-border rounded space-y-2">
-          <div className="flex items-center space-x-2 text-tech-accent font-bold text-sm">
-            <FileCode2 className="w-4 h-4" />
-            <span>Source Line Evidence Tracing</span>
+            {/* Sample Finding Cards */}
+            <div className="space-y-3 font-sans text-xs">
+              
+              {/* PA5 Card */}
+              <div className="p-4 bg-bg-elevated border border-status-critical/40 rounded-lg space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <span className="font-mono font-bold text-white px-2 py-0.5 bg-bg-surface border border-border rounded">
+                      PA5
+                    </span>
+                    <span className="font-semibold text-white">Hardware and firmware don't match</span>
+                  </div>
+                  <span className="text-[10px] font-bold text-status-critical uppercase px-2 py-0.5 bg-status-critical/10 rounded">
+                    Problem
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                  <div className="p-2 bg-bg-surface rounded border border-border text-gray-300">
+                    <span className="text-gray-400">Hardware Expectation:</span> Flash memory — Clock signal
+                  </div>
+                  <div className="p-2 bg-bg-surface rounded border border-border text-gray-300">
+                    <span className="text-gray-400">Firmware Configuration:</span> General-purpose output
+                  </div>
+                </div>
+              </div>
+
+              {/* PB6 Card */}
+              <div className="p-4 bg-bg-elevated border border-status-critical/40 rounded-lg space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <span className="font-mono font-bold text-white px-2 py-0.5 bg-bg-surface border border-border rounded">
+                      PB6
+                    </span>
+                    <span className="font-semibold text-white">Hardware and firmware don't match</span>
+                  </div>
+                  <span className="text-[10px] font-bold text-status-critical uppercase px-2 py-0.5 bg-status-critical/10 rounded">
+                    Problem
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                  <div className="p-2 bg-bg-surface rounded border border-border text-gray-300">
+                    <span className="text-gray-400">Hardware Expectation:</span> MPU6050 / OLED — I2C1 SCL
+                  </div>
+                  <div className="p-2 bg-bg-surface rounded border border-border text-gray-300">
+                    <span className="text-gray-400">Firmware Configuration:</span> General-purpose output
+                  </div>
+                </div>
+              </div>
+
+              {/* DMA Card */}
+              <div className="p-4 bg-bg-elevated border border-status-critical/40 rounded-lg space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <span className="font-mono font-bold text-white px-2 py-0.5 bg-bg-surface border border-border rounded">
+                      DMA2_Stream2 / Channel 3
+                    </span>
+                    <span className="font-semibold text-white">Two features are using the same resource</span>
+                  </div>
+                  <span className="text-[10px] font-bold text-status-critical uppercase px-2 py-0.5 bg-status-critical/10 rounded">
+                    Problem
+                  </span>
+                </div>
+                <div className="p-2 bg-bg-surface rounded border border-border text-[11px] text-gray-300">
+                  <span className="text-gray-400">Firmware Conflict:</span> Shared by SPI1 RX ↔ USART1 RX
+                </div>
+              </div>
+
+            </div>
+
           </div>
-          <p className="text-gray-300 leading-relaxed">
-            Every finding displays exact file names and line numbers (<code className="text-white">hardware.csv:6</code> vs <code className="text-white">gpio.c:16</code>) so engineers inspect proof.
-          </p>
+
         </div>
       </section>
+
+      {/* ========================================================================= */}
+      {/* TRUST / POSITIONING SECTION                                               */}
+      {/* ========================================================================= */}
+      <section id="supported-boards" className="py-20 px-4 sm:px-8 max-w-6xl mx-auto space-y-8 text-center">
+        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight max-w-2xl mx-auto">
+          Built for engineers who care about getting hardware and firmware right the first time.
+        </h3>
+
+        {/* Capability Chips */}
+        <div className="flex flex-wrap items-center justify-center gap-3 max-w-3xl mx-auto pt-2">
+          {[
+            "STM32F4 Family",
+            "C / C++ HAL",
+            "Hardware Maps (CSV/JSON)",
+            "GPIO Pin Validation",
+            "DMA Stream & Channel Collision",
+            "Source Evidence Tracing",
+            "Open-Drain Bus Sharing",
+            "Software SPI CS Compatibility"
+          ].map((cap, idx) => (
+            <div
+              key={idx}
+              className="px-4 py-2 bg-bg-surface border border-border hover:border-tech-blue/40 rounded-lg text-xs font-semibold text-gray-300 transition"
+            >
+              {cap}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* FINAL CTA SECTION                                                         */}
+      {/* ========================================================================= */}
+      <section className="py-20 bg-gradient-to-b from-bg-surface to-bg-dark border-t border-border px-4 sm:px-8 text-center">
+        <div className="max-w-3xl mx-auto space-y-6">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Ready to check your project?
+          </h2>
+          <p className="text-base text-gray-300 leading-relaxed">
+            Upload your hardware map and firmware files to see what FirmWhere finds before board bring-up.
+          </p>
+
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button
+              onClick={onAnalyzeProject}
+              className="w-full sm:w-auto px-8 py-3.5 bg-tech-blue hover:bg-blue-600 text-white font-semibold text-sm rounded-lg flex items-center justify-center space-x-2 transition shadow-xl shadow-tech-blue/25"
+            >
+              <span>Check a Project</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={onLoadDemo}
+              className="w-full sm:w-auto px-8 py-3.5 bg-bg-surface hover:bg-bg-elevated text-gray-200 hover:text-white font-semibold text-sm rounded-lg border border-border flex items-center justify-center space-x-2 transition"
+            >
+              <Layers className="w-4 h-4 text-tech-blue" />
+              <span>Try a Sample Project</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
     </div>
   );
 };

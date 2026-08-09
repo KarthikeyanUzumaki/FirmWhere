@@ -1,6 +1,6 @@
 from typing import Optional, List
 from pydantic import BaseModel
-from app.models.resources import HardwareResource, FirmwareResource
+from app.models.resources import HardwareAssignment, FirmwareAssignment
 from app.models.validation import AnalysisResult
 
 class Project(BaseModel):
@@ -13,8 +13,8 @@ class Project(BaseModel):
     updatedAt: str
     hardwareMapFileName: Optional[str] = None
     firmwareFiles: List[str] = []
-    hardwareResources: List[HardwareResource] = []
-    firmwareResources: List[FirmwareResource] = []
+    hardwareResources: List[HardwareAssignment] = []
+    firmwareResources: List[FirmwareAssignment] = []
     lastAnalysisResult: Optional[AnalysisResult] = None
 
 class CreateProjectRequest(BaseModel):
