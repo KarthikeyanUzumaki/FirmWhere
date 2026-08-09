@@ -47,9 +47,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           }} 
           className="flex items-center space-x-2.5 text-white hover:opacity-90 transition text-left group"
         >
-          <div className="w-8 h-8 rounded-lg bg-tech-blue/20 border border-tech-blue/40 flex items-center justify-center text-tech-blue group-hover:border-tech-blue/60 transition">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
+          <img 
+            src="/logo.png" 
+            alt="FirmWhere" 
+            className="h-8 w-auto object-contain transition-transform group-hover:scale-105" 
+          />
           <span className="font-bold text-lg tracking-tight text-white">FirmWhere</span>
         </button>
 

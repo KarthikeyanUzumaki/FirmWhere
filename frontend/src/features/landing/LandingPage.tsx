@@ -88,7 +88,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {/* Top Bar Decoration */}
               <div className="flex items-center justify-between border-b border-border/80 pb-3 text-xs text-gray-400">
                 <div className="flex items-center space-x-2 font-mono text-[11px]">
-                  <span className="w-2 h-2 rounded-full bg-tech-blue animate-pulse" />
+                  <img src="/logo.png" alt="FirmWhere Logo" className="w-4 h-4 object-contain shrink-0" />
                   <span className="text-gray-200 font-semibold">FirmWhere Validation Pipeline</span>
                 </div>
                 <span className="text-[10px] px-2 py-0.5 bg-bg-elevated border border-border rounded text-gray-400 font-mono">
