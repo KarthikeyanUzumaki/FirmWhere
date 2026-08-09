@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UploadCloud, FileText, Code2, ArrowRight, RefreshCw, Layers } from 'lucide-react';
+import { UploadCloud, FileText, Code2, ArrowRight, RefreshCw, Layers, Cpu } from 'lucide-react';
 import { Project } from '../../types';
 import { ApiService } from '../../services/api';
 
@@ -15,6 +15,7 @@ export const CreateProjectWizard: React.FC<CreateProjectWizardProps> = ({
   const [name, setName] = useState<string>('STM32 Bringup Project');
   const [hwFile, setHwFile] = useState<File | null>(null);
   const [fwFile, setFwFile] = useState<File | null>(null);
+  const [mcuTarget] = useState<string>('STM32F446RE');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -22,7 +23,7 @@ export const CreateProjectWizard: React.FC<CreateProjectWizardProps> = ({
     setIsSubmitting(true);
 
     try {
-      const proj = await ApiService.createProject(name, '', 'STM32F446RE');
+      const proj = await ApiService.createProject(name, '', mcuTarget);
       let updatedProj = proj;
 
       if (hwFile) {
@@ -45,60 +46,69 @@ export const CreateProjectWizard: React.FC<CreateProjectWizardProps> = ({
   };
 
   return (
-    <div className="max-w-3xl mx-auto py-6 space-y-6">
-      {/* Sample Demo Banner */}
-      <div className="p-4 bg-tech-blue/10 border border-tech-blue/30 rounded-lg flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <div className="font-semibold text-white text-sm flex items-center gap-2">
-            <Layers className="w-4 h-4 text-tech-blue" />
-            Try a Sample Project
-          </div>
-          <p className="text-gray-300 text-xs mt-0.5">
-            Check our pre-loaded STM32 project featuring PA5/PB6/PB7 configuration mismatches and DMA collisions.
-          </p>
+    <div className="max-w-4xl mx-auto py-2 space-y-4 font-sans text-xs">
+      
+      {/* Sample Demo Bar */}
+      <div className="p-3.5 bg-tech-blue/10 border border-tech-blue/30 rounded-lg flex items-center justify-between gap-3">
+        <div className="flex items-center space-x-2.5">
+          <Layers className="w-4 h-4 text-tech-blue shrink-0" />
+          <span className="text-gray-200 text-xs font-medium">
+            Want to test immediately? Load our pre-seeded <strong className="text-white">STM32F446RE demo project</strong> with PA5/PB6/PB7 mismatches & DMA collisions.
+          </span>
         </div>
 
         <button
           onClick={onLoadDemo}
-          className="px-4 py-2 bg-tech-blue hover:bg-blue-600 text-white font-medium text-xs rounded shrink-0 flex items-center space-x-1.5 transition"
+          className="px-3.5 py-1.5 bg-tech-blue hover:bg-blue-600 text-white font-semibold text-xs rounded shrink-0 flex items-center space-x-1.5 transition"
         >
           <span>Try Sample Project</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      {/* Main 3-Step Setup Form */}
-      <form onSubmit={handleSubmit} className="p-6 bg-bg-surface border border-border rounded-lg space-y-6">
-        <div className="border-b border-border pb-3">
-          <h2 className="text-xl font-bold text-white">Check Your Project</h2>
-          <p className="text-xs text-gray-400 mt-1">Upload your hardware map and firmware to run consistency checks.</p>
+      {/* Main Streamlined Setup Form */}
+      <form onSubmit={handleSubmit} className="p-5 bg-bg-surface border border-border rounded-lg space-y-4">
+        
+        {/* Form Title & Target Board */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
+          <div>
+            <h2 className="text-lg font-bold text-white">Check Your Project</h2>
+            <p className="text-xs text-gray-400">Let's check your hardware map and firmware configuration.</p>
+          </div>
+
+          <div className="flex items-center space-x-2 bg-bg-elevated border border-border px-3 py-1.5 rounded">
+            <Cpu className="w-4 h-4 text-tech-blue" />
+            <span className="text-gray-400 text-xs">Target MCU:</span>
+            <span className="font-mono font-bold text-white text-xs">{mcuTarget}</span>
+          </div>
         </div>
 
         {/* Project Name */}
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-gray-300">Project Name</label>
+        <div className="space-y-1">
+          <label className="block text-xs font-semibold text-gray-300">Project Identifier</label>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full p-2.5 bg-bg-elevated border border-border rounded text-sm text-white focus:outline-none focus:border-tech-blue"
+            className="w-full p-2 bg-bg-elevated border border-border rounded text-xs text-white focus:outline-none focus:border-tech-blue"
           />
         </div>
 
-        {/* 3-Step Process */}
-        <div className="space-y-4">
-          {/* Step 1 */}
-          <div className="p-4 bg-bg-elevated border border-border rounded space-y-2">
+        {/* 2-Column Hardware & Firmware Upload Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          {/* 01 Hardware Map */}
+          <div className="p-4 bg-bg-elevated border border-border rounded-lg space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-sm text-white flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-tech-blue/20 text-tech-blue text-xs flex items-center justify-center font-bold">1</span>
-                Upload your hardware
+              <span className="font-semibold text-xs text-white flex items-center gap-1.5">
+                <span className="w-5 h-5 rounded bg-tech-blue/20 text-tech-blue font-bold text-xs flex items-center justify-center">01</span>
+                Upload Hardware Map
               </span>
-              <span className="text-[11px] text-gray-400">CSV / JSON</span>
+              <span className="text-[10px] text-gray-400 font-mono">CSV / JSON</span>
             </div>
-            <p className="text-xs text-gray-400">
-              Upload the file that describes how your components are connected.
+            <p className="text-[11px] text-gray-400">
+              CSV file containing components, signals, and MCU pin mappings.
             </p>
 
             <input
@@ -110,26 +120,26 @@ export const CreateProjectWizard: React.FC<CreateProjectWizardProps> = ({
             />
             <label
               htmlFor="hw-upload"
-              className="cursor-pointer p-3 bg-bg-surface border border-border rounded flex items-center space-x-2 text-xs hover:border-gray-500 transition"
+              className="cursor-pointer p-2.5 bg-bg-surface border border-border rounded flex items-center space-x-2 text-xs hover:border-tech-blue/60 transition"
             >
               <FileText className="w-4 h-4 text-tech-blue shrink-0" />
               <span className="text-gray-200 font-medium truncate">
-                {hwFile ? hwFile.name : 'Select hardware file (e.g. hardware.csv)'}
+                {hwFile ? hwFile.name : 'Choose hardware.csv'}
               </span>
             </label>
           </div>
 
-          {/* Step 2 */}
-          <div className="p-4 bg-bg-elevated border border-border rounded space-y-2">
+          {/* 02 Firmware C Source */}
+          <div className="p-4 bg-bg-elevated border border-border rounded-lg space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-sm text-white flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-tech-blue/20 text-tech-blue text-xs flex items-center justify-center font-bold">2</span>
-                Upload your firmware
+              <span className="font-semibold text-xs text-white flex items-center gap-1.5">
+                <span className="w-5 h-5 rounded bg-tech-blue/20 text-tech-blue font-bold text-xs flex items-center justify-center">02</span>
+                Upload Firmware
               </span>
-              <span className="text-[11px] text-gray-400">C / C++</span>
+              <span className="text-[10px] text-gray-400 font-mono">C / C++ HAL</span>
             </div>
-            <p className="text-xs text-gray-400">
-              Upload your C/C++ firmware files. FirmWhere will read the configuration automatically.
+            <p className="text-[11px] text-gray-400">
+              STM32 HAL C source file containing GPIO/DMA initializations.
             </p>
 
             <input
@@ -141,22 +151,23 @@ export const CreateProjectWizard: React.FC<CreateProjectWizardProps> = ({
             />
             <label
               htmlFor="fw-upload"
-              className="cursor-pointer p-3 bg-bg-surface border border-border rounded flex items-center space-x-2 text-xs hover:border-gray-500 transition"
+              className="cursor-pointer p-2.5 bg-bg-surface border border-border rounded flex items-center space-x-2 text-xs hover:border-tech-blue/60 transition"
             >
               <Code2 className="w-4 h-4 text-tech-blue shrink-0" />
               <span className="text-gray-200 font-medium truncate">
-                {fwFile ? fwFile.name : 'Select firmware file (e.g. gpio.c)'}
+                {fwFile ? fwFile.name : 'Choose firmware_conflict.c'}
               </span>
             </label>
           </div>
+
         </div>
 
-        {/* Step 3 Action */}
-        <div className="pt-3 border-t border-border flex justify-end">
+        {/* Primary Action Button (Immediately Visible Above Fold) */}
+        <div className="pt-2 border-t border-border flex justify-end">
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-6 py-2.5 bg-tech-blue hover:bg-blue-600 text-white font-semibold text-sm rounded flex items-center space-x-2 transition shadow-sm disabled:opacity-50"
+            className="px-6 py-2.5 bg-tech-blue hover:bg-blue-600 text-white font-semibold text-xs rounded-lg flex items-center space-x-2 transition shadow-md shadow-tech-blue/20 disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

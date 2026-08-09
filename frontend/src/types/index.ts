@@ -95,6 +95,7 @@ export interface Project {
   firmwareFiles: string[];
   hardwareResources: HardwareAssignment[];
   firmwareResources: FirmwareAssignment[];
+  rawFirmwareFiles?: Record<string, string>;
   lastAnalysisResult?: AnalysisResult;
 }
 

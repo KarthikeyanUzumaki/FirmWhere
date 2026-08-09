@@ -6,12 +6,14 @@ interface EvidenceViewerProps {
   finding: Finding | null;
   onClose: () => void;
   onOpenAIModal: (finding: Finding) => void;
+  onOpenInEditor?: (filename: string, line: number) => void;
 }
 
 export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
   finding,
   onClose,
-  onOpenAIModal
+  onOpenAIModal,
+  onOpenInEditor
 }) => {
   const [showTechDetails, setShowTechDetails] = useState<boolean>(true);
 
@@ -156,15 +158,32 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
             Close
           </button>
 
-          <button
-            onClick={() => {
-              onClose();
-              onOpenAIModal(finding);
-            }}
-            className="px-4 py-1.5 text-xs font-semibold text-white bg-tech-blue hover:bg-blue-600 rounded transition"
-          >
-            Explain with AI
-          </button>
+          <div className="flex items-center space-x-2">
+            {onOpenInEditor && fwEvidence.length > 0 && (
+              <button
+                onClick={() => {
+                  onClose();
+                  const ev = fwEvidence[0];
+                  const fname = ev.source.split(':')[0];
+                  onOpenInEditor(fname, ev.line);
+                }}
+                className="px-4 py-1.5 text-xs font-semibold text-white bg-tech-blue hover:bg-blue-600 rounded transition flex items-center space-x-1.5"
+              >
+                <Code2 className="w-3.5 h-3.5" />
+                <span>Open in code</span>
+              </button>
+            )}
+
+            <button
+              onClick={() => {
+                onClose();
+                onOpenAIModal(finding);
+              }}
+              className="px-4 py-1.5 text-xs font-semibold text-tech-blue hover:text-white bg-tech-blue/20 hover:bg-tech-blue/30 border border-tech-blue/30 rounded transition"
+            >
+              Explain with AI
+            </button>
+          </div>
         </div>
       </div>
     </div>

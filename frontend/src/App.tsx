@@ -5,6 +5,8 @@ import { LandingPage } from './features/landing/LandingPage';
 import { ResultsDashboard } from './features/results/ResultsDashboard';
 import { MCUPinMap } from './components/visualization/MCUPinMap';
 import { CreateProjectWizard } from './features/projects/CreateProjectWizard';
+import { FirmwareEditor } from './features/editor/FirmwareEditor';
+import { PinMappingTable } from './features/pinmapping/PinMappingTable';
 
 import { Project, AnalysisResult } from './types';
 import { ApiService } from './services/api';
@@ -16,6 +18,9 @@ export function App() {
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(SAMPLE_ANALYSIS_RESULT);
   const [isBackendConnected, setIsBackendConnected] = useState<boolean>(true);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
+
+  // Editor target state for line jumping
+  const [editorTarget, setEditorTarget] = useState<{ filename: string; line: number } | null>(null);
 
   useEffect(() => {
     ApiService.getHealth()
@@ -84,9 +89,28 @@ export function App() {
     setActiveView('results');
   };
 
+  const handleOpenInEditor = (filename: string, line: number) => {
+    setEditorTarget({ filename, line });
+    setActiveView('editor');
+  };
+
+  const handleOpenMCU = (pinName: string) => {
+    setActiveView('pinmap');
+  };
+
+  const handleAnalysisUpdatedFromEditor = (newResult: AnalysisResult) => {
+    setAnalysisResult(newResult);
+    if (currentProject) {
+      setCurrentProject({
+        ...currentProject,
+        lastAnalysisResult: newResult
+      });
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-bg-dark text-gray-100 flex flex-col font-sans selection:bg-tech-blue selection:text-white">
-      {/* Top Header */}
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-bg-dark text-gray-100 font-sans selection:bg-tech-blue selection:text-white">
+      {/* Fixed Top Header */}
       <AppHeader
         currentProject={currentProject}
         activeView={activeView}
@@ -97,7 +121,7 @@ export function App() {
         isAnalyzing={isAnalyzing}
       />
 
-      {/* Main Container */}
+      {/* Main App Container */}
       <div className="flex-1 flex overflow-hidden">
         {/* Render sidebar strictly on internal pages, NOT on Landing page */}
         {activeView !== 'landing' && (
@@ -108,7 +132,8 @@ export function App() {
           />
         )}
 
-        <main className={`flex-1 overflow-y-auto bg-bg-dark ${activeView === 'landing' ? 'p-0' : 'p-4 sm:p-6'}`}>
+        {/* Scrollable Right Content Area */}
+        <main className={`flex-1 h-full overflow-y-auto bg-bg-dark ${activeView === 'landing' ? 'p-0' : 'p-4 sm:p-6'}`}>
           {activeView === 'landing' && (
             <LandingPage
               onAnalyzeProject={() => setActiveView('upload')}
@@ -122,6 +147,26 @@ export function App() {
               onReanalyze={handleRunAnalysis}
               isAnalyzing={isAnalyzing}
               onOpenPinMap={() => setActiveView('pinmap')}
+              onOpenInEditor={handleOpenInEditor}
+            />
+          )}
+
+          {activeView === 'pinmapping' && (
+            <PinMappingTable
+              project={currentProject}
+              analysisResult={analysisResult}
+              onOpenInEditor={handleOpenInEditor}
+              onOpenMCU={handleOpenMCU}
+            />
+          )}
+
+          {activeView === 'editor' && (
+            <FirmwareEditor
+              project={currentProject}
+              analysisResult={analysisResult}
+              initialFileName={editorTarget?.filename}
+              initialLineNumber={editorTarget?.line}
+              onAnalysisUpdated={handleAnalysisUpdatedFromEditor}
             />
           )}
 

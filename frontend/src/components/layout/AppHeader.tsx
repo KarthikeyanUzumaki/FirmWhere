@@ -1,5 +1,8 @@
-import React from 'react';
-import { ShieldCheck, Cpu, RefreshCw, Layers, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { 
+  ShieldCheck, Cpu, RefreshCw, Layers, ArrowRight, Menu, X,
+  Home, LayoutDashboard, Code2, FolderKey
+} from 'lucide-react';
 import { Project } from '../../types';
 
 interface AppHeaderProps {
@@ -21,6 +24,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onLoadDemo,
   isAnalyzing
 }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
   const scrollToSection = (id: string) => {
     if (activeView !== 'landing') {
       setActiveView('landing');
@@ -35,11 +40,29 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   };
 
   const isLanding = activeView === 'landing';
+  const problemCount = currentProject?.lastAnalysisResult?.summary.criticalCount || 0;
+
+  const mobileNavItems = [
+    { id: 'landing', label: 'Overview', icon: Home },
+    { id: 'results', label: 'Results', icon: LayoutDashboard },
+    { id: 'pinmapping', label: 'Pin Mapping', icon: Layers },
+    { id: 'editor', label: 'Firmware Editor', icon: Code2 },
+    { id: 'pinmap', label: 'MCU Pinout', icon: Cpu },
+    { id: 'upload', label: 'Project Files', icon: FolderKey },
+  ];
 
   return (
     <header className="h-16 bg-bg-surface/90 backdrop-blur-md border-b border-border flex items-center justify-between px-4 sm:px-8 sticky top-0 z-40 select-none">
-      {/* LEFT: Logo / Wordmark */}
-      <div className="flex items-center space-x-6">
+      {/* LEFT: Mobile Menu Button + Logo / Wordmark */}
+      <div className="flex items-center space-x-3">
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="p-1.5 text-gray-400 hover:text-white md:hidden rounded border border-border bg-bg-elevated"
+          aria-label="Toggle Navigation Menu"
+        >
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+
         <button 
           onClick={() => {
             setActiveView('landing');
@@ -108,7 +131,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
         <button
           onClick={onLoadDemo}
-          className="px-3.5 py-2 text-xs font-medium text-gray-200 hover:text-white bg-bg-elevated hover:bg-border border border-border rounded-lg flex items-center space-x-1.5 transition"
+          className="hidden sm:flex px-3.5 py-2 text-xs font-medium text-gray-200 hover:text-white bg-bg-elevated hover:bg-border border border-border rounded-lg items-center space-x-1.5 transition"
         >
           <Layers className="w-3.5 h-3.5 text-tech-blue" />
           <span>Try Sample Project</span>
@@ -133,6 +156,52 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </button>
         )}
       </div>
+
+      {/* Mobile Drawer Overlay */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-x-0 top-16 bg-bg-surface border-b border-border p-4 md:hidden z-50 shadow-2xl space-y-3 font-sans text-xs">
+          <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+            Navigation
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            {mobileNavItems.map(item => {
+              const Icon = item.icon;
+              const isActive = activeView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setActiveView(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`p-2.5 rounded border text-left flex items-center space-x-2 transition ${
+                    isActive
+                      ? 'bg-tech-blue/20 text-white font-bold border-tech-blue/40'
+                      : 'bg-bg-elevated text-gray-300 border-border hover:bg-border'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-tech-blue' : 'text-gray-400'}`} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="pt-2 border-t border-border flex justify-between items-center text-[11px] text-gray-400">
+            <span>Project: {currentProject?.mcuTarget}</span>
+            <button
+              onClick={() => {
+                onLoadDemo();
+                setMobileMenuOpen(false);
+              }}
+              className="text-tech-blue font-semibold"
+            >
+              Load Sample Demo
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

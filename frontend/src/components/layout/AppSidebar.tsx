@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, LayoutDashboard, Cpu, FolderKey } from 'lucide-react';
+import { Home, LayoutDashboard, Cpu, FolderKey, Code2, Layers } from 'lucide-react';
 import { Project } from '../../types';
 
 interface AppSidebarProps {
@@ -18,12 +18,14 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   const navItems = [
     { id: 'landing', label: 'Overview', icon: Home, badge: null },
     { id: 'results', label: 'Results', icon: LayoutDashboard, badge: problemCount > 0 ? `${problemCount} problems` : null },
-    { id: 'pinmap', label: 'View MCU Pinout', icon: Cpu, badge: null },
+    { id: 'pinmapping', label: 'Pin Mapping', icon: Layers, badge: null },
+    { id: 'editor', label: 'Firmware Editor', icon: Code2, badge: null },
+    { id: 'pinmap', label: 'MCU Pinout', icon: Cpu, badge: null },
     { id: 'upload', label: 'Project Files', icon: FolderKey, badge: null },
   ];
 
   return (
-    <aside className="w-56 bg-bg-surface border-r border-border flex flex-col justify-between shrink-0 select-none hidden md:flex">
+    <aside className="w-56 bg-bg-surface border-r border-border flex flex-col justify-between shrink-0 select-none hidden md:flex h-full overflow-y-auto">
       <div className="p-3 space-y-4">
         {/* Project Pill */}
         {currentProject && (

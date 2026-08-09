@@ -1,5 +1,64 @@
 import { Project, AnalysisResult } from '../types';
 
+export const DEMO_FIRMWARE_C_CODE = `/* STM32F446RE Firmware Bringup - firmware_conflict.c */
+#include "stm32f4xx_hal.h"
+
+void MX_GPIO_Init(void)
+{
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+  __HAL_RCC_GPIOC_CLK_ENABLE();
+
+  /* PA4: Configured as GPIO Output for software SPI NSS (SPI_NSS_SOFT) */
+  GPIO_InitStruct.Pin = GPIO_PIN_4;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /* PA5: Configured as GPIO_MODE_OUTPUT_PP instead of SPI1_SCK AF05 */
+  GPIO_InitStruct.Pin = GPIO_PIN_5;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /* PB6: Configured as GPIO_MODE_OUTPUT_PP instead of I2C1_SCL */
+  GPIO_InitStruct.Pin = GPIO_PIN_6;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /* PB7: Configured as GPIO_MODE_OUTPUT_PP instead of I2C1_SDA */
+  GPIO_InitStruct.Pin = GPIO_PIN_7;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /* DMA Conflict: Both SPI1 RX and USART1 RX attempt to use DMA2_Stream2 Channel 3 */
+  hdma_spi1_rx.Instance = DMA2_Stream2;
+  hdma_spi1_rx.Init.Channel = DMA_CHANNEL_3;
+
+  hdma_usart1_rx.Instance = DMA2_Stream2;
+  hdma_usart1_rx.Init.Channel = DMA_CHANNEL_3;
+}
+
+void MX_SPI1_Init(void)
+{
+  hspi1.Instance = SPI1;
+  hspi1.Init.Mode = SPI_MODE_MASTER;
+  hspi1.Init.Direction = SPI_DIRECTION_2LINES;
+  hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
+  hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
+  hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
+  hspi1.Init.NSS = SPI_NSS_SOFT;
+  HAL_SPI_Init(&hspi1);
+}`;
+
 export const SAMPLE_STM32_DEMO_PROJECT: Project = {
   id: "sample-stm32-demo",
   name: "STM32F446RE Hardware Bringup Project",
@@ -27,7 +86,10 @@ export const SAMPLE_STM32_DEMO_PROJECT: Project = {
     { pin: "PB7", function: "GPIO_OUTPUT", userLabel: "General-purpose output",                    source_file: "firmware_conflict.c", line_number: 37 },
     { pin: "DMA2_Stream2 / Channel 3", function: "DMA_ALLOCATION", userLabel: "DMA Stream Allocation (SPI1 RX)",    dma_channel: "DMA_CHANNEL_3", peripheral: "SPI1 RX",    source_file: "firmware_conflict.c", line_number: 44 },
     { pin: "DMA2_Stream2 / Channel 3", function: "DMA_ALLOCATION", userLabel: "DMA Stream Allocation (USART1 RX)", dma_channel: "DMA_CHANNEL_3", peripheral: "USART1 RX",  source_file: "firmware_conflict.c", line_number: 47 },
-  ]
+  ],
+  rawFirmwareFiles: {
+    "firmware_conflict.c": DEMO_FIRMWARE_C_CODE
+  }
 };
 
 /**

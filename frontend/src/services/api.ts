@@ -77,6 +77,22 @@ export class ApiService {
     }
   }
 
+  static async updateFirmwareContent(projectId: string, filename: string, content: string): Promise<AnalysisResult> {
+    const res = await fetch(`${API_BASE_URL}/projects/${projectId}/update-firmware`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename, content })
+    });
+    if (res.status === 422) {
+      const errJson = await res.json();
+      throw errJson; // { error: 'parse_error', file, line, detail }
+    }
+    if (!res.ok) {
+      throw new Error(`HTTP Error ${res.status}: ${res.statusText}`);
+    }
+    return await res.json();
+  }
+
   static async uploadFirmwareFile(projectId: string, file: File): Promise<Project> {
     const formData = new FormData();
     formData.append('file', file);

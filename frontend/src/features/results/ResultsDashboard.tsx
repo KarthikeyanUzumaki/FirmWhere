@@ -12,13 +12,15 @@ interface ResultsDashboardProps {
   onReanalyze: () => void;
   isAnalyzing: boolean;
   onOpenPinMap?: () => void;
+  onOpenInEditor?: (filename: string, line: number) => void;
 }
 
 export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
   analysisResult,
   onReanalyze,
   isAnalyzing,
-  onOpenPinMap
+  onOpenPinMap,
+  onOpenInEditor
 }) => {
   const [selectedTab, setSelectedTab] = useState<string>('critical');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -210,6 +212,22 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                 <p className="text-gray-300 leading-relaxed">{finding.reason}</p>
 
                 <div className="flex items-center space-x-2 shrink-0">
+                  {onOpenInEditor && finding.evidence.some(e => e.type === 'firmware') && (
+                    <button
+                      onClick={() => {
+                        const fwEv = finding.evidence.find(e => e.type === 'firmware');
+                        if (fwEv) {
+                          const fname = fwEv.source.split(':')[0];
+                          onOpenInEditor(fname, fwEv.line);
+                        }
+                      }}
+                      className="px-3 py-1.5 bg-tech-blue hover:bg-blue-600 text-white rounded font-medium transition flex items-center space-x-1"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>Open in code</span>
+                    </button>
+                  )}
+
                   <button
                     onClick={() => setActiveEvidenceFinding(finding)}
                     className="px-3 py-1.5 bg-bg-elevated hover:bg-border text-gray-200 hover:text-white rounded border border-border font-medium transition"

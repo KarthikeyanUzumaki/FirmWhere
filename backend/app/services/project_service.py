@@ -55,8 +55,33 @@ class ProjectService:
         if filename not in project.firmwareFiles:
             project.firmwareFiles.append(filename)
         project.firmwareResources.extend(parsed)
+        project.rawFirmwareFiles[filename] = content
         project.updatedAt = datetime.now().isoformat()
         return project
+
+    def update_firmware_content(self, project_id: str, filename: str, content: str) -> AnalysisResult:
+        project = self.get_project(project_id)
+        if not project:
+            raise ValueError(f"Project {project_id} not found")
+
+        parsed = parse_firmware_file(content, filename)
+        # Remove old parsed entries for this file
+        project.firmwareResources = [
+            fw for fw in project.firmwareResources if fw.source_file != filename
+        ]
+        project.firmwareResources.extend(parsed)
+        if filename not in project.firmwareFiles:
+            project.firmwareFiles.append(filename)
+        project.rawFirmwareFiles[filename] = content
+        
+        result = run_validation_engine(
+            project_id=project_id,
+            hardware_assignments=project.hardwareResources,
+            firmware_assignments=project.firmwareResources
+        )
+        project.lastAnalysisResult = result
+        project.updatedAt = datetime.now().isoformat()
+        return result
 
     def analyze_project(self, project_id: str) -> AnalysisResult:
         project = self.get_project(project_id)
@@ -165,7 +190,8 @@ void MX_SPI1_Init(void)
             hardwareMapFileName="hardware_map_conflict.csv",
             firmwareFiles=["firmware_conflict.c"],
             hardwareResources=hw_res,
-            firmwareResources=fw_res
+            firmwareResources=fw_res,
+            rawFirmwareFiles={"firmware_conflict.c": demo_c}
         )
 
         result = run_validation_engine(demo_id, hw_res, fw_res)

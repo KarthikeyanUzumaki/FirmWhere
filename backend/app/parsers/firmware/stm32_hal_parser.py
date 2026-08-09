@@ -2,20 +2,53 @@ import re
 from typing import List, Dict, Any, Optional
 from app.models.resources import FirmwareAssignment
 
+class FirmwareParseError(Exception):
+    def __init__(self, filename: str, line_number: int, detail: str):
+        self.filename = filename
+        self.line_number = line_number
+        self.detail = detail
+        super().__init__(f"Parse error in {filename} at line {line_number}: {detail}")
+
 def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> List[FirmwareAssignment]:
     """
     Parses STM32 HAL C code into normalized FirmwareAssignment entities.
     Extracts actual firmware configurations, modes, NSS soft settings, and DMA channels.
+    Validates C code syntax structure for unbalanced braces and invalid HAL constructs.
     """
-    assignments: List[FirmwareAssignment] = []
     lines = content.splitlines()
+
+    # Syntax Validation Pass
+    open_braces = 0
+    close_braces = 0
+    for idx, raw_line in enumerate(lines, 1):
+        line = raw_line.strip()
+        # Count braces excluding comment lines
+        if not (line.startswith("//") or line.startswith("/*")):
+            open_braces += line.count('{')
+            close_braces += line.count('}')
+
+    if open_braces != close_braces:
+        # Find likely line of unclosed brace
+        last_brace_line = 1
+        b_count = 0
+        for idx, raw_line in enumerate(lines, 1):
+            b_count += raw_line.count('{') - raw_line.count('}')
+            if b_count != 0:
+                last_brace_line = idx
+        raise FirmwareParseError(
+            filename=filename,
+            line_number=last_brace_line,
+            detail=f"Unbalanced braces in {filename}: found {open_braces} '{{' and {close_braces} '}}'. Check for missing closing brace."
+        )
+
+    assignments: List[FirmwareAssignment] = []
 
     # Pre-pass: Check if file contains SPI_NSS_SOFT
     spi_nss_soft = "SPI_NSS_SOFT" in content
 
     # Track DMA allocations
-    dma_instances: Dict[str, str] = {} # handle -> DMA instance e.g. "hdma_spi1_rx" -> "DMA2_Stream2"
-    dma_channels: Dict[str, str] = {}  # handle -> DMA channel e.g. "hdma_spi1_rx" -> "DMA_CHANNEL_3"
+    dma_instances: Dict[str, str] = {}
+    dma_channels: Dict[str, str] = {}
     dma_lines: Dict[str, int] = {}
     dma_code: Dict[str, str] = {}
 
@@ -36,6 +69,14 @@ def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> 
         line = raw_line.strip()
         if not line or line.startswith("//") or line.startswith("/*"):
             continue
+
+        # Check for malformed HAL_GPIO_Init call (unclosed parenthesis or invalid args)
+        if "HAL_GPIO_Init" in line and not re.search(r'HAL_GPIO_Init\s*\(', line):
+            raise FirmwareParseError(
+                filename=filename,
+                line_number=line_idx,
+                detail=f"Malformed HAL_GPIO_Init call on line {line_idx}. Missing arguments or parenthesis."
+            )
 
         # DMA instance check
         m_dma_inst = dma_inst_pattern.search(line)
@@ -76,10 +117,10 @@ def parse_firmware_file(content: str, filename: str = "firmware_conflict.c") -> 
 
         m_init = init_call_pattern.search(line)
         if m_init:
-            port_letter = m_init.group(1).replace("GPIO", "") # "A", "B", "C"
+            port_letter = m_init.group(1).replace("GPIO", "")
 
             for pin_num in current_pins:
-                pin_id = f"P{port_letter}{pin_num}" # e.g. "PA5", "PB6", "PB7", "PA4"
+                pin_id = f"P{port_letter}{pin_num}"
                 
                 func_str = "GPIO_OUTPUT"
                 user_label = "General-purpose output"
