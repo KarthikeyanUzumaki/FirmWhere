@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Syncopate:wght@700;800&display=swap');
 
 @layer base {
   :root {
@@ -14,6 +15,13 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
+}
+
+/* Anurati Geometric Typeface Style */
+.font-anurati {
+  font-family: 'Syncopate', 'Orbitron', 'Inter', sans-serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
 }
 
 /* Calm Engineering Surface Utilities */

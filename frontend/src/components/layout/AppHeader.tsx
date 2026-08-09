@@ -52,7 +52,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   ];
 
   return (
-    <header className="h-16 bg-bg-surface/90 backdrop-blur-md border-b border-border flex items-center justify-between px-4 sm:px-8 sticky top-0 z-40 select-none">
+    <header className="h-23 bg-bg-surface/40 border-b border-white/10 flex items-center justify-between px-4 sm:px-8 sticky top-0 z-40 select-none shadow-lg shadow-black/30 transition-all backdrop-blur-md">
       {/* LEFT: Mobile Menu Button + Logo / Wordmark */}
       <div className="flex items-center space-x-3">
         <button
@@ -69,13 +69,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }} 
           className="flex items-center space-x-2.5 text-white hover:opacity-90 transition text-left group"
+          title="FirmWhere"
         >
           <img 
             src="/logo.png" 
             alt="FirmWhere" 
-            className="h-8 w-auto object-contain transition-transform group-hover:scale-105" 
+            className="h-30 w-auto object-contain transition-transform group-hover:scale-105" 
           />
-          <span className="font-bold text-lg tracking-tight text-white">FirmWhere</span>
         </button>
 
         {!isLanding && currentProject && (

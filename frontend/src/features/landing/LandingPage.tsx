@@ -29,10 +29,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           
           {/* LEFT: Copy & CTAs (7 cols on lg) */}
           <div className="lg:col-span-7 space-y-8 text-left">
-            {/* Small Eyebrow Badge */}
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1 bg-tech-blue/10 border border-tech-blue/30 rounded-full text-tech-blue text-[11px] font-semibold tracking-wider uppercase">
-              <Zap className="w-3.5 h-3.5" />
-              <span>HARDWARE–FIRMWARE VALIDATION</span>
+           
+            
+            {/* Website Name with F.png & W.png Logos */}
+            <div className="font-anurati text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[0.18em] uppercase flex items-center flex-wrap gap-x-3 sm:gap-x-4 leading-none">
+              <div className="flex items-center">
+                <img 
+                  src="/F.png" 
+                  alt="F" 
+                  className="h-13 sm:h-13 lg:h-13 w-auto object-contain shrink-0 mr-0.5" 
+                />
+                <span className="text-tech-blue">IRM</span>
+              </div>
+              <div className="flex items-center">
+                <img 
+                  src="/W.png" 
+                  alt="W" 
+                  className="h-18 sm:h-18 lg:h-18 w-auto object-contain shrink-0 mr-0.5" 
+                />
+                <span className="text-tech-blue">HERE</span>
+              </div>
             </div>
 
             {/* Main Heading */}
@@ -121,7 +137,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                 {/* Central Engine Checker Node */}
                 <div className="relative py-2 flex items-center justify-center">
-                  <div className="w-full border-t border-dashed border-tech-blue/30 absolute" />
                   <div className="relative z-10 px-4 py-1.5 bg-tech-blue/20 border border-tech-blue/50 rounded-full text-tech-blue font-semibold text-xs flex items-center space-x-2 shadow-lg shadow-tech-blue/10">
                     <GitCompare className="w-4 h-4" />
                     <span>Hardware ↔ Firmware Deterministic Check</span>
