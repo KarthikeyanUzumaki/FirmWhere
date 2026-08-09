@@ -132,7 +132,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <img 
                   src="/F.png" 
                   alt="F" 
-                  className="h-10 sm:h-12 lg:h-14 w-auto object-contain shrink-0 mr-0.5" 
+                  className="h-15 sm:h-15 lg:h-15 w-auto object-contain shrink-0 mr-0.5" 
                 />
                 <span className="text-tech-blue">IRM</span>
               </div>
