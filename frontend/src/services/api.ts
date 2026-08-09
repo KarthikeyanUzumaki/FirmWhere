@@ -1,7 +1,8 @@
 import { Project, AnalysisResult, MCUSpecification, AIExplanationResponse } from '../types';
 import { SAMPLE_STM32_DEMO_PROJECT, SAMPLE_ANALYSIS_RESULT } from './demoData';
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api/v1';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
 
 export class ApiService {
   private static async fetchJson<T>(endpoint: string, options?: RequestInit): Promise<T> {
